@@ -232,7 +232,7 @@ export function DiscoverPage({
           {!error && hasMore && <div ref={loadMoreRef} className="discover-load-sentinel" aria-hidden="true" />}
           {loadingMore && (
             <p className="discover-loading-more" role="status" aria-live="polite">
-              Loading more movies…
+              Loading more anime…
             </p>
           )}
         </>

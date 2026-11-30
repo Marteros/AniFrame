@@ -13,7 +13,7 @@ export function DiscoverPageSkeleton({ variant = 'overview' }: Props) {
     <main
       className="app discover-page"
       role="status"
-      aria-label={searching ? 'Searching movies' : 'Loading discover'}
+      aria-label={searching ? 'Searching anime' : 'Loading discover'}
       aria-live="polite"
     >
       <header className="discover-header">

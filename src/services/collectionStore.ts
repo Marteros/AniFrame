@@ -1,8 +1,8 @@
 import type { Movie, StoredCollectionV2 } from '@/types';
 import { normalizeMovie } from '@/lib/validation';
 
-export const COLLECTION_KEY_V2 = 'aniframe-film-journal-v2';
-export const COLLECTION_KEY_V1 = 'aniframe-film-journal-v1';
+export const COLLECTION_KEY_V2 = 'aniframe-anime-journal-v2';
+export const COLLECTION_KEY_V1 = 'aniframe-anime-journal-v1';
 
 export class CollectionStoreError extends Error {}
 

@@ -44,7 +44,7 @@ export function useMovieDialog(
         movie.title.toLocaleLowerCase() === draft.title.toLocaleLowerCase()
       );
     });
-    if (duplicate) return `“${duplicate.title}” is already in your collection. You can edit that movie.`;
+    if (duplicate) return `“${duplicate.title}” is already in your collection. You can edit that series.`;
     const old = editingMovie;
     const watchedAt =
       draft.status === 'seen' ? (parseDateOnly(draft.watchedAt) ?? old?.watchedAt ?? Date.now()) : undefined;

@@ -16,7 +16,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('Frame crashed', error, info);
+    console.error('AniFrame crashed', error, info);
   }
 
   render() {
@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <section className="collection">
             <div className="empty-state">
               <h3>Something went wrong</h3>
-              <p>Frame ran into an unexpected error.</p>
+              <p>AniFrame ran into an unexpected error.</p>
               <div className="onboarding-actions">
                 <button className="onboarding-secondary" type="button" onClick={() => window.location.reload()}>
                   Reload

@@ -10,7 +10,7 @@ export type ShareResult = 'shared' | 'copied' | 'failed' | 'cancelled';
 
 export async function shareOrCopyMovie(title: string, tmdbId: number): Promise<ShareResult> {
   const url = getMovieShareUrl(tmdbId);
-  const shareData = { title, text: `Check out ${title} on Frame`, url };
+  const shareData = { title, text: `Check out ${title} on AniFrame`, url };
 
   if (typeof navigator.share === 'function') {
     try {

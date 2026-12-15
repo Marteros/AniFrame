@@ -265,7 +265,11 @@ export function DiscoverPage({
               ))}
             </div>
           ) : !feeds[selectedSection]?.length ? (
-            <p className="discover-feed-empty">No anime series are available in this section right now.</p>
+            <p className="discover-feed-empty">
+              {selectedSection === 'trending'
+                ? 'No anime are trending this week. Check Popular for more series.'
+                : 'No anime series are available in this section right now.'}
+            </p>
           ) : (
             <section
               className="discover-all-grid"
@@ -330,7 +334,11 @@ export function DiscoverPage({
                   ))}
                 </div>
               ) : (
-                <p className="discover-feed-empty">No anime series are available in this section right now.</p>
+                <p className="discover-feed-empty">
+                  {id === 'trending'
+                    ? 'No anime are trending this week. Check Popular for more series.'
+                    : 'No anime series are available in this section right now.'}
+                </p>
               )}
             </section>
           ))}

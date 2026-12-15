@@ -56,6 +56,13 @@ function animeOnly(shows: TmdbMovie[]) {
   return shows.filter((show) => show.id && show.title && show.genre_ids?.includes(16) && show.original_language === 'ja');
 }
 
+function localDate(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export async function searchMovies(query: string, signal: AbortSignal): Promise<TmdbMovie[]> {
   const url = new URL(`${API_ROOT}/search/tv`);
   url.searchParams.set('query', query);
@@ -94,9 +101,18 @@ export async function getDiscoveryMovies(
     url = new URL(`${API_ROOT}/discover/tv`);
     url.searchParams.set('with_genres', '16');
     url.searchParams.set('with_original_language', 'ja');
-    url.searchParams.set('sort_by', category === 'top_rated' ? 'vote_average.desc' : category === 'on_the_air' ? 'first_air_date.desc' : 'popularity.desc');
+    url.searchParams.set('sort_by', category === 'top_rated' ? 'vote_average.desc' : 'popularity.desc');
     if (category === 'top_rated') url.searchParams.set('vote_count.gte', '50');
-    if (category === 'on_the_air') url.searchParams.set('first_air_date.gte', new Date().toISOString().slice(0, 10));
+    if (category === 'on_the_air') {
+      const start = new Date();
+      const daysSinceMonday = (start.getDay() + 6) % 7;
+      start.setDate(start.getDate() - daysSinceMonday);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      url.searchParams.set('air_date.gte', localDate(start));
+      url.searchParams.set('air_date.lte', localDate(end));
+      url.searchParams.set('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    }
   }
   url.searchParams.set('language', 'en-US');
   if (category !== 'trending') url.searchParams.set('page', String(page));

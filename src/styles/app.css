@@ -1282,6 +1282,120 @@ html.modal-open body {
   background: #176b7330;
   color: #bfe7ea;
 }
+.details-status-button.watching.active {
+  border-color: #8cbf9f;
+  background: #32644955;
+  color: #c9efd3;
+}
+.episode-tracker {
+  width: min(100%, 560px);
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+  background: #08161c78;
+}
+.episode-tracker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.episode-tracker-heading h2 {
+  margin: 0;
+  color: var(--cinema-ink);
+  font-size: 17px;
+}
+.episode-tracker-heading p,
+.episode-tracker-message {
+  margin: 4px 0 0;
+  color: #b7c8ca;
+  font-size: 12px;
+}
+.episode-season-picker select {
+  min-height: 38px;
+  max-width: 180px;
+  padding: 0 30px 0 12px;
+  border: 1px solid #ffffff38;
+  border-radius: 5px;
+  background: #102a36;
+  color: var(--cinema-ink);
+  font: inherit;
+}
+.episode-list {
+  display: flex;
+  max-height: 360px;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.episode-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #e4e9e8;
+  text-align: left;
+  cursor: pointer;
+}
+.episode-row:hover,
+.episode-row.watched {
+  border-color: #ffffff20;
+  background: #ffffff0b;
+}
+.episode-check {
+  display: grid;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #93a6aa;
+  border-radius: 4px;
+  color: #c9efd3;
+  font-size: 13px;
+}
+.episode-row.watched .episode-check {
+  border-color: #8cbf9f;
+  background: #32644955;
+}
+.episode-number {
+  flex: none;
+  color: #b7c8ca;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.episode-name {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.episode-runtime {
+  flex: none;
+  margin-left: auto;
+  color: #98aeb2;
+  font-size: 11px;
+}
+.episode-load-more {
+  min-height: 40px;
+  padding: 0 12px;
+  margin-top: 10px;
+  border: 1px solid #ffffff38;
+  border-radius: 5px;
+  background: #102a36;
+  color: var(--cinema-ink);
+  font: inherit;
+  cursor: pointer;
+}
 .details-inline-rating {
   margin-top: 0;
 }
@@ -2534,6 +2648,7 @@ html.modal-open body {
 .mobile-bottom-tabs {
   display: flex;
   width: min(100%, 780px);
+  min-width: 0;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -2541,11 +2656,12 @@ html.modal-open body {
 }
 .mobile-bottom-tabs button {
   display: inline-flex;
+  min-width: 0;
   min-height: 50px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 18px;
+  padding: 0 12px;
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -2658,12 +2774,12 @@ html.modal-open body {
     display: none;
   }
   .mobile-bottom-actions {
-    right: auto;
+    right: 16px;
     bottom: 18px;
-    left: 50%;
-    width: min(calc(100% - 48px), 520px);
-    padding: 4px 10px;
-    transform: translateX(-50%);
+    left: 16px;
+    width: min(calc(100% - 32px), 680px);
+    margin-inline: auto;
+    padding: 4px 8px;
     border: 1px solid var(--line-2);
     border-radius: 999px;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
@@ -2676,7 +2792,21 @@ html.modal-open body {
     max-width: none;
   }
   .mobile-bottom-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
     min-height: 42px;
+    gap: clamp(4px, .7vw, 8px);
+    padding-inline: clamp(5px, .9vw, 12px);
+    font-size: clamp(10px, 1vw, 12px);
+  }
+  .mobile-bottom-tabs .tab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-bottom-tabs button svg {
+    width: 17px;
+    height: 17px;
   }
 }
 

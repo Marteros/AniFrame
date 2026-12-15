@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import { useModalScrollLock } from '@/hooks/useModalScrollLock';
-import type { Movie, TmdbMovie } from '@/types';
+import type { Movie, MovieStatus, TmdbMovie } from '@/types';
 import { MOVIE_GENRES } from './genres';
 import { LANGUAGE_OPTIONS } from './languages';
 import { DiscoverCard } from './DiscoverCard';
@@ -26,7 +26,7 @@ interface Props {
   collection: Movie[];
   onPick(): void;
   onOpenMovie(movie: TmdbMovie): void;
-  onAddMovie(movie: TmdbMovie, status: 'completed' | 'plan'): void;
+  onAddMovie(movie: TmdbMovie, status: MovieStatus): void;
 }
 
 export function RandomizerDialog({

@@ -6,7 +6,7 @@ import { RandomizerDialog } from './RandomizerDialog';
 import { useRandomizer } from './useRandomizer';
 import { DISCOVER_SECTIONS, useDiscovery } from './useDiscovery';
 import { SearchField } from '@/components/ui/SearchField';
-import type { Movie, TmdbMovie } from '@/types';
+import type { Movie, MovieStatus, TmdbMovie } from '@/types';
 
 interface Props {
   collection: Movie[];
@@ -14,7 +14,7 @@ interface Props {
   onQueryChange(value: string): void;
   focusRequest?: number;
   onSearchFocus?(): void;
-  onAdd(movie: TmdbMovie, status: 'completed' | 'plan'): boolean;
+  onAdd(movie: TmdbMovie, status: MovieStatus): boolean;
   onOpen(movie: TmdbMovie): void;
   hidden?: boolean;
 }
@@ -83,7 +83,7 @@ export function DiscoverPage({
     };
   }, [hidden, selectedSection, hasMore, loading, loadingMore, error, loadMore]);
 
-  function handleAdd(movie: TmdbMovie, status: 'completed' | 'plan') {
+  function handleAdd(movie: TmdbMovie, status: MovieStatus) {
     setActionError('');
     if (!onAdd(movie, status)) setActionError('Could not save. Check the available storage on this device.');
   }

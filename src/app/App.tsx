@@ -56,6 +56,7 @@ export default function App() {
     saveDiscoveredMovie,
     setMovieStatusFromDetails,
     setMovieRatingFromDetails,
+    toggleWatchedEpisode,
     removeMovieFromDetails,
     enrichMovie,
   } = details;
@@ -257,6 +258,7 @@ export default function App() {
           discoveryPreview={Boolean(selectedDiscoveryMovie)}
           onSetStatus={(status) => setMovieStatusFromDetails(selectedMovie, status)}
           onSetRating={(rating) => setMovieRatingFromDetails(selectedMovie, rating)}
+          onToggleEpisode={(season, episode, watched, includePrevious) => toggleWatchedEpisode(selectedMovie, season, episode, watched, includePrevious)}
           onRemove={() => removeMovieFromDetails(selectedMovie.id)}
           onEdit={selectedDiscoveryMovie ? undefined : movieDialog.openDialog}
           onClose={closeDetails}

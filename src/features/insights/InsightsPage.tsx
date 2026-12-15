@@ -41,6 +41,11 @@ export function InsightsPage({ movies, onOpen }: Props) {
           <p className="insight-sub">in progress</p>
         </article>
         <article className="insight-card">
+          <h2>Episodes</h2>
+          <p className="insight-value">{stats.watchedEpisodesCount}</p>
+          <p className="insight-sub">marked as watched</p>
+        </article>
+        <article className="insight-card">
           <h2>This year</h2>
           <p className="insight-value">{stats.seenThisYear}</p>
           <p className="insight-sub">completed in {new Date().getFullYear()}</p>

@@ -5,7 +5,7 @@ Personal anime TV-series tracker built with React, TypeScript, and Vite. Your co
 ## Features
 
 - Track series as Plan to watch, Watching, On hold, Completed, or Dropped
-- Record the current season and episode for series in progress
+- Record the current season, episode, and individual watched episodes, with an option to mark earlier episodes too
 - Search series and browse anime by popularity, rating, genre, or air date
 - Series details, voice cast, trailers, and related series
 - Upcoming-air-date agenda for planned and currently watched series, plus series-focused insights
@@ -29,7 +29,7 @@ The Vite base path is relative, so GitHub Pages can host this project at `https:
 
 ## TMDb and Cloudflare Worker
 
-The browser sends TMDb requests through `https://aniframe-proxy.levonmarteros.workers.dev/3`. The Worker only allows TV/anime-related TMDb routes and injects the `TMDB_TOKEN` secret.
+The browser sends TMDb requests through `https://aniframe-proxy.levonmarteros.workers.dev/3`. The Worker only allows TV/anime-related TMDb routes and injects the `TMDB_TOKEN` secret. Deploy the Worker after changing its allowlist so the episode and season endpoint is available in production.
 
 To deploy the separate Worker, authenticate Wrangler with Cloudflare, set its secret with `npx wrangler secret put TMDB_TOKEN --config worker/wrangler.toml`, then run `npm run worker:deploy`. Set `ALLOWED_ORIGINS` only if you need to restrict the default app and local-development origins.
 

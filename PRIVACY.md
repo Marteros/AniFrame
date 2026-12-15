@@ -6,7 +6,7 @@ AniFrame is a personal anime TV-series tracker. This policy explains what data t
 
 ## 1. Data stored on your device
 
-- Your anime collection, ratings, notes, and preferences are stored locally in your browser.
+- Your anime collection, ratings, notes, viewing statuses, season and episode progress, and preferences are stored locally in your browser.
 - AniFrame clears Trakt credentials saved by older versions when the app launches; Trakt sync is no longer available.
 - AniFrame does not require an account or operate a database for your collection.
 - Clearing browser data may remove your collection unless you have exported a backup.

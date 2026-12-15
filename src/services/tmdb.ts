@@ -1,4 +1,4 @@
-import type { TmdbCastMember, TmdbMovie, TmdbMovieDetails } from '@/types';
+import type { TmdbCastMember, TmdbMovie, TmdbMovieDetails, TmdbSeasonDetails } from '@/types';
 
 const API_ROOT = 'https://aniframe-proxy.levonmarteros.workers.dev/3';
 const IMAGE_ROOT = 'https://image.tmdb.org/t/p';
@@ -224,6 +224,17 @@ export async function getMovieCast(id: number, signal: AbortSignal): Promise<Tmd
     'Cast could not be fetched.',
   );
   return (payload.cast || []).map((actor, i) => ({ ...actor, order: actor.order ?? i })).sort((a, b) => a.order - b.order);
+}
+
+export async function getSeasonDetails(id: number, season: number, signal: AbortSignal): Promise<TmdbSeasonDetails> {
+  const url = new URL(`${API_ROOT}/tv/${id}/season/${season}`);
+  url.searchParams.set('language', 'en-US');
+  return requestJson<TmdbSeasonDetails>(
+    url,
+    signal,
+    'Episodes could not be loaded. Check your internet connection.',
+    'Episode information is temporarily unavailable.',
+  );
 }
 
 export async function getActorMovieCredits(id: number, signal: AbortSignal): Promise<TmdbMovie[]> {

@@ -8,6 +8,7 @@ import { readOverlay, writeOverlay } from '@/lib/overlayState';
 import { useMovieDetails } from './useMovieDetails';
 import { CastSection } from './CastSection';
 import { findYoutubeTrailer } from './trailer';
+import { EpisodeTracker } from './EpisodeTracker';
 
 interface Props {
   movie: Movie;
@@ -16,6 +17,7 @@ interface Props {
   discoveryPreview?: boolean;
   onSetStatus(status: MovieStatus): boolean;
   onSetRating(rating?: MovieRating): void;
+  onToggleEpisode(season: number, episode: number, watched: boolean, includePrevious: boolean): boolean;
   onRemove(): boolean;
   onEdit?(movie: Movie): void;
   onEnrich?(id: string, patch: Partial<Pick<Movie, 'runtime' | 'genres' | 'posterPath' | 'releaseDate' | 'nextAirDate'>>): void;
@@ -31,6 +33,7 @@ export function MovieDetailsPage({
   discoveryPreview = false,
   onSetStatus,
   onSetRating,
+  onToggleEpisode,
   onRemove,
   onEdit,
   onEnrich,
@@ -136,6 +139,7 @@ export function MovieDetailsPage({
     }
     const active = movie.status === status;
     if (active) {
+      if (status === 'watching') return;
       if (!window.confirm(`Remove “${movie.title}” from your collection?`)) return;
       if (onRemove()) onClose();
       return;
@@ -279,6 +283,16 @@ export function MovieDetailsPage({
               <div className="details-status-actions" role="group" aria-label="Series actions">
                 <button
                   type="button"
+                  className={`details-status-button watching${!discoveryPreview && movie.status === 'watching' ? ' active' : ''}`}
+                  aria-pressed={!discoveryPreview && movie.status === 'watching'}
+                  title={!discoveryPreview && movie.status === 'watching' ? 'Already watching' : 'Start watching'}
+                  onClick={() => toggleStatus('watching')}
+                >
+                  {!discoveryPreview && movie.status === 'watching' ? checkIcon : plusIcon}
+                  <span>Watching</span>
+                </button>
+                <button
+                  type="button"
                   className={`details-status-button seen${!discoveryPreview && movie.status === 'completed' ? ' active' : ''}`}
                   aria-pressed={!discoveryPreview && movie.status === 'completed'}
                   title={!discoveryPreview && movie.status === 'completed' ? 'Remove from collection' : 'Mark completed'}
@@ -340,6 +354,17 @@ export function MovieDetailsPage({
                 <div className="details-inline-rating">
                   <RatingInput value={movie.rating} onChange={onSetRating} idPrefix={`details-${movie.id}`} />
                 </div>
+              )}
+              {!discoveryPreview && movie.status === 'watching' && movie.tmdbId && details?.seasons && (
+                <EpisodeTracker
+                  movie={movie}
+                  seasons={details.seasons}
+                  onToggleEpisode={(season, episode, watched, includePrevious) => {
+                    if (!onToggleEpisode(season, episode, watched, includePrevious)) {
+                      setStatusMessage('Could not save episode progress. Check the available storage on this device.');
+                    }
+                  }}
+                />
               )}
               {statusMessage && (
                 <p className="details-status-error" role="alert">

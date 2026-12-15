@@ -57,6 +57,7 @@ export function useMovieDialog(
       status: draft.status,
       season: draft.season,
       episode: draft.episode,
+      watchedEpisodes: draft.watchedEpisodes ?? old?.watchedEpisodes,
       rating: draft.status === 'completed' ? draft.rating : undefined,
       note: draft.note || undefined,
       tmdbId: draft.tmdbId,

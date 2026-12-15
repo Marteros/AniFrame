@@ -7,6 +7,7 @@ const ALLOWED_PATHS = [
   /^\/3\/search\/tv$/,
   /^\/3\/tv\/(?:popular|top_rated|on_the_air|airing_today|\d+)$/,
   /^\/3\/tv\/\d+\/credits$/,
+  /^\/3\/tv\/\d+\/season\/\d+$/,
   /^\/3\/trending\/tv\/(?:day|week)$/,
   /^\/3\/discover\/tv$/,
   /^\/3\/person\/\d+\/tv_credits$/,

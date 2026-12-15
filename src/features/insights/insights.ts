@@ -5,6 +5,7 @@ export interface InsightsStats {
   seen: Movie[];
   watchlist: Movie[];
   watching: Movie[];
+  watchedEpisodesCount: number;
   seenThisYear: number;
   seenThisMonth: number;
   avgRating: number;
@@ -22,6 +23,10 @@ export function computeInsights(movies: Movie[], now = new Date()): InsightsStat
   const seen = movies.filter((m) => m.status === 'completed');
   const watchlist = movies.filter((m) => m.status === 'plan');
   const watching = movies.filter((m) => m.status === 'watching');
+  const watchedEpisodesCount = movies.reduce(
+    (total, movie) => total + Object.values(movie.watchedEpisodes || {}).reduce((seasonTotal, episodes) => seasonTotal + episodes.length, 0),
+    0,
+  );
   const thisYear = now.getFullYear();
   const thisMonthKey = monthKey(now.getTime());
 
@@ -69,6 +74,7 @@ export function computeInsights(movies: Movie[], now = new Date()): InsightsStat
     seen,
     watchlist,
     watching,
+    watchedEpisodesCount,
     seenThisYear,
     seenThisMonth,
     avgRating,

@@ -76,6 +76,7 @@ export function MovieDialog({ open, movie, onClose, onSave }: Props) {
       status,
       season: Number(season) || undefined,
       episode: Number(episode) || undefined,
+      watchedEpisodes: movie?.watchedEpisodes,
       rating: status === 'completed' ? rating : undefined,
       watchedAt: status === 'completed' ? watchedAt || todayInput() : undefined,
       note: note.trim(),

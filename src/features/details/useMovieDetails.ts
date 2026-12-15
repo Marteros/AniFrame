@@ -27,11 +27,13 @@ export function useMovieDetails(movie: Movie, onEnrich?: (id: string, patch: Enr
   }, [onEnrich]);
 
   useEffect(() => {
-    if (!movie.tmdbId) return;
-    const controller = new AbortController();
-    setCastLoading(true);
+    setDetails(undefined);
+    setCast([]);
+    setCastLoading(Boolean(movie.tmdbId));
     setCastError('');
     setError('');
+    if (!movie.tmdbId) return;
+    const controller = new AbortController();
     getMovieDetailsCached(movie.tmdbId, controller.signal)
       .then((data) => {
         setDetails(data);

@@ -1,11 +1,11 @@
-import type { Movie, TmdbMovie } from '@/types';
+import type { Movie, MovieStatus, TmdbMovie } from '@/types';
 import { tmdbPoster } from '@/services/tmdb';
 
 interface Props {
   movie: TmdbMovie;
   saved?: Movie;
   onOpen(movie: TmdbMovie): void;
-  onAdd(movie: TmdbMovie, status: 'completed' | 'plan'): void;
+  onAdd(movie: TmdbMovie, status: MovieStatus): void;
 }
 
 export function DiscoverCard({ movie, saved, onOpen, onAdd }: Props) {
@@ -13,6 +13,7 @@ export function DiscoverCard({ movie, saved, onOpen, onAdd }: Props) {
   const vote = movie.vote_average?.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const onWatchlist = saved?.status === 'plan';
   const isSeen = saved?.status === 'completed';
+  const isWatching = saved?.status === 'watching';
   const watchlistLabel = isSeen
     ? `${movie.title} is already completed`
     : onWatchlist
@@ -55,7 +56,7 @@ export function DiscoverCard({ movie, saved, onOpen, onAdd }: Props) {
               type="button"
               aria-label={watchlistLabel}
               title={onWatchlist ? 'Planned' : 'Plan to watch'}
-              disabled={Boolean(saved)}
+              disabled={onWatchlist}
               onClick={() => onAdd(movie, 'plan')}
             >
               {bookmarkIcon}
@@ -71,6 +72,9 @@ export function DiscoverCard({ movie, saved, onOpen, onAdd }: Props) {
           >
             {eyeIcon}
           </button>
+          {!isSeen && <button className={`discover-poster-action discover-watching-action${isWatching ? ' saved' : ''}`} type="button" aria-label={isWatching ? `${movie.title} is already in progress` : `Start watching ${movie.title}`} title={isWatching ? 'Watching' : 'Start watching'} disabled={isWatching} onClick={() => onAdd(movie, 'watching')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>}
         </div>
       </div>
       <div className="discover-card-copy">

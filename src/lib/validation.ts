@@ -35,6 +35,15 @@ export function normalizeMovie(value: unknown): Movie | null {
   if (typeof raw.watchedAt === 'number' && Number.isFinite(raw.watchedAt)) movie.watchedAt = raw.watchedAt;
   if (typeof raw.season === 'number' && Number.isInteger(raw.season) && raw.season > 0) movie.season = raw.season;
   if (typeof raw.episode === 'number' && Number.isInteger(raw.episode) && raw.episode > 0) movie.episode = raw.episode;
+  if (raw.watchedEpisodes && typeof raw.watchedEpisodes === 'object' && !Array.isArray(raw.watchedEpisodes)) {
+    const episodes = Object.fromEntries(
+      Object.entries(raw.watchedEpisodes as Record<string, unknown>)
+        .filter(([season]) => /^\d+$/.test(season) && Number(season) > 0)
+        .map(([season, values]) => [season, Array.isArray(values) ? [...new Set(values.filter((episode): episode is number => typeof episode === 'number' && Number.isInteger(episode) && episode > 0 && episode <= 1000))].sort((a, b) => a - b) : []])
+        .filter(([, values]) => Array.isArray(values) && values.length > 0),
+    );
+    if (Object.keys(episodes).length) movie.watchedEpisodes = episodes;
+  }
   if (typeof raw.runtime === 'number' && Number.isFinite(raw.runtime) && raw.runtime > 0) movie.runtime = raw.runtime;
   if (Array.isArray(raw.genres)) {
     const genres = raw.genres.filter((genre): genre is string => typeof genre === 'string' && genre.trim().length > 0);

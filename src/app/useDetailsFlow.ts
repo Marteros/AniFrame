@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useHistoryOverlay } from '@/hooks/useHistoryOverlay';
 import { readOverlay } from '@/lib/overlayState';
 import { findMovie } from '@/lib/movie';
+import { updateWatchedEpisodes } from '@/lib/episodes';
 import type { Movie, MovieStatus, TmdbCastMember, TmdbMovie } from '@/types';
 
 function createId() {
@@ -156,8 +157,13 @@ export function useDetailsFlow(collection: CollectionApi) {
   function saveDiscoveredMovie(movie: TmdbMovie, status: MovieStatus = 'plan'): Movie | undefined {
     const existing = findSavedMovie(movie);
     if (existing) {
-      if (status === 'completed' && existing.status === 'plan') {
-        const updated: Movie = { ...existing, status: 'completed', watchedAt: existing.watchedAt ?? Date.now() };
+      if (status !== existing.status) {
+        const updated: Movie = {
+          ...existing,
+          status,
+          watchedAt: status === 'completed' ? existing.watchedAt ?? Date.now() : undefined,
+          rating: status === 'completed' ? existing.rating : undefined,
+        };
         return collection.updateMovie(existing.id, updated) ? updated : undefined;
       }
       return existing;
@@ -204,6 +210,20 @@ export function useDetailsFlow(collection: CollectionApi) {
     if (collection.updateMovie(movie.id, nextMovie)) setSelectedMovie(nextMovie);
   }
 
+  function toggleWatchedEpisode(movie: Movie, season: number, episode: number, watched: boolean, includePrevious: boolean) {
+    const progress = updateWatchedEpisodes(movie.watchedEpisodes, season, episode, watched, includePrevious);
+    const nextMovie: Movie = {
+      ...movie,
+      status: 'watching',
+      season: progress.lastSeason,
+      episode: progress.lastWatched,
+      watchedEpisodes: progress.watchedEpisodes,
+    };
+    if (!collection.updateMovie(movie.id, nextMovie)) return false;
+    setSelectedMovie(nextMovie);
+    return true;
+  }
+
   function removeMovieFromDetails(id: string): boolean {
     if (!collection.findById(id)) return false;
     return collection.removeMovie(id);
@@ -232,6 +252,7 @@ export function useDetailsFlow(collection: CollectionApi) {
     saveDiscoveredMovie,
     setMovieStatusFromDetails,
     setMovieRatingFromDetails,
+    toggleWatchedEpisode,
     removeMovieFromDetails,
     enrichMovie,
   };

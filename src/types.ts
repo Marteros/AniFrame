@@ -11,6 +11,7 @@ export interface Movie {
   status: MovieStatus;
   season?: number;
   episode?: number;
+  watchedEpisodes?: Record<string, number[]>;
   rating?: MovieRating;
   note?: string;
   posterPath?: string;
@@ -48,6 +49,28 @@ export interface TmdbMovieDetails extends TmdbMovie {
   videos?: { results?: TmdbVideo[] };
   next_episode_to_air?: { air_date?: string } | null;
   next_air_date?: string;
+  seasons?: TmdbSeasonSummary[];
+}
+
+export interface TmdbSeasonSummary {
+  season_number: number;
+  name: string;
+  episode_count: number;
+  air_date?: string | null;
+}
+
+export interface TmdbSeasonEpisode {
+  id: number;
+  episode_number: number;
+  name: string;
+  air_date?: string | null;
+  runtime?: number | null;
+}
+
+export interface TmdbSeasonDetails {
+  season_number: number;
+  name: string;
+  episodes: TmdbSeasonEpisode[];
 }
 
 export interface TmdbVideo {
@@ -74,6 +97,7 @@ export interface MovieDraft {
   status: MovieStatus;
   season?: number;
   episode?: number;
+  watchedEpisodes?: Record<string, number[]>;
   rating?: MovieRating;
   note: string;
   tmdbId?: number;

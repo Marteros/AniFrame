@@ -6,6 +6,8 @@ interface Props {
   collection: Movie[];
   spotlight?: TmdbMovie;
   loading: boolean;
+  canRotate: boolean;
+  onNextSpotlight(): void;
   onOpen(movie: TmdbMovie): void;
   onAdd(movie: TmdbMovie, status: 'plan' | 'watching'): void;
   onOpenSaved(movie: Movie): void;
@@ -16,7 +18,17 @@ function watchedEpisodeCount(movie: Movie) {
   return Object.values(movie.watchedEpisodes || {}).reduce((total, episodes) => total + episodes.length, 0);
 }
 
-export function DiscoverHome({ collection, spotlight, loading, onOpen, onAdd, onOpenSaved, onViewWatching }: Props) {
+export function DiscoverHome({
+  collection,
+  spotlight,
+  loading,
+  canRotate,
+  onNextSpotlight,
+  onOpen,
+  onAdd,
+  onOpenSaved,
+  onViewWatching,
+}: Props) {
   const watching = collection.filter((movie) => movie.status === 'watching');
   const savedSpotlight =
     spotlight &&
@@ -38,9 +50,23 @@ export function DiscoverHome({ collection, spotlight, loading, onOpen, onAdd, on
               style={{ backgroundImage: `url("${backdrop}")` }}
             />
           )}
+          {canRotate && (
+            <button
+              className="discover-spotlight-next"
+              type="button"
+              aria-label="Show another trending anime"
+              onClick={onNextSpotlight}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 7v5h-5M4 17v-5h5" />
+                <path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2" />
+              </svg>
+              <span>Next anime</span>
+            </button>
+          )}
           <div className="discover-spotlight-copy">
             <p className="discover-kicker">Trending anime</p>
-            <h2 id="spotlight-title">{spotlight.title}</h2>
+            <h2 id="spotlight-title" aria-live="polite">{spotlight.title}</h2>
             <div className="discover-spotlight-meta">
               {spotlight.release_date?.slice(0, 4) && <span>{spotlight.release_date.slice(0, 4)}</span>}
               {typeof spotlight.vote_average === 'number' && spotlight.vote_average > 0 && (

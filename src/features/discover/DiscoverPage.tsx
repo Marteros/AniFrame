@@ -35,6 +35,7 @@ export function DiscoverPage({
   hidden = false,
 }: Props) {
   const [actionError, setActionError] = useState('');
+  const [spotlightIndex, setSpotlightIndex] = useState<number | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const randomizer = useRandomizer(collection);
   const normalizedQuery = query.trim();
@@ -53,6 +54,19 @@ export function DiscoverPage({
     loadMore,
   } = useDiscovery(query, !hidden);
   const queryPending = normalizedQuery.length >= 2 && normalizedQuery !== debouncedQuery;
+  const spotlightPool = feeds.trending?.slice(0, 12) || [];
+
+  useEffect(() => {
+    const candidates = feeds.trending?.slice(0, 12) || [];
+    if (spotlightIndex !== null || !candidates.length) return;
+    setSpotlightIndex(
+      candidates.length > 1 ? 1 + Math.floor(Math.random() * (candidates.length - 1)) : 0,
+    );
+  }, [feeds.trending, spotlightIndex]);
+
+  const spotlight = spotlightIndex === null || !spotlightPool.length
+    ? undefined
+    : spotlightPool[spotlightIndex % spotlightPool.length];
 
   useEffect(() => {
     if (hidden || !selectedSection || !hasMore || loading || loadingMore || error) return;
@@ -104,8 +118,8 @@ export function DiscoverPage({
     return {
       id,
       title,
-      movies: id === 'trending' && feeds.trending?.[0]
-        ? movies.filter((movie) => movie.id !== feeds.trending?.[0].id).slice(0, 12)
+      movies: id === 'trending' && spotlight
+        ? movies.filter((movie) => movie.id !== spotlight.id).slice(0, 12)
         : movies.slice(0, 12),
     };
   });
@@ -162,8 +176,10 @@ export function DiscoverPage({
       {!query.trim() && !selectedSection && (
         <DiscoverHome
           collection={collection}
-          spotlight={feeds.trending?.[0]}
-          loading={loading && !feeds.trending?.length}
+          spotlight={spotlight}
+          loading={(loading && !feeds.trending?.length) || (Boolean(feeds.trending?.length) && !spotlight)}
+          canRotate={spotlightPool.length > 1}
+          onNextSpotlight={() => setSpotlightIndex((current) => ((current ?? 0) + 1) % spotlightPool.length)}
           onOpen={handleOpenMovie}
           onAdd={handleAdd}
           onOpenSaved={onOpenSaved}

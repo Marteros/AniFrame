@@ -118,7 +118,6 @@ export interface RandomMovieCriteria {
   minRating?: number;
   fromYear?: number;
   toYear?: number;
-  originalLanguage?: string;
 }
 
 function randomInt(max: number) {
@@ -142,7 +141,6 @@ export async function getRandomDiscoveryMovie(
   if (criteria.minRating) base.searchParams.set('vote_average.gte', String(criteria.minRating));
   if (criteria.fromYear) base.searchParams.set('first_air_date.gte', `${criteria.fromYear}-01-01`);
   if (criteria.toYear) base.searchParams.set('first_air_date.lte', `${criteria.toYear}-12-31`);
-  if (criteria.originalLanguage) base.searchParams.set('with_original_language', criteria.originalLanguage);
 
   const fetchPage = async (page: number) => {
     const url = new URL(base);

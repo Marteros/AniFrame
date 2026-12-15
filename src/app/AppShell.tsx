@@ -188,16 +188,20 @@ export function AppShell({
         <nav className="mobile-bottom-tabs" aria-label="Main navigation">
           <button
             type="button"
-            className={activeTab === 'completed' ? 'active' : ''}
-            aria-label="Completed"
-            aria-current={activeTab === 'completed' ? 'page' : undefined}
-            onClick={() => onSwitchTab('completed')}
+            className={activeTab === 'discover' ? 'active' : ''}
+            aria-label="Discover"
+            aria-current={activeTab === 'discover' ? 'page' : undefined}
+            onClick={() => onSwitchTab('discover')}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
-              <circle cx="12" cy="12" r="2.5" />
+              <circle cx="12" cy="12" r="9" />
+              <path d="m15.8 8.2-2.5 5.1-5.1 2.5 2.5-5.1 5.1-2.5Z" />
             </svg>
-            <span className="tab-label">Completed</span>
+            <span className="tab-label">Discover</span>
+          </button>
+          <button type="button" className={activeTab === 'watching' ? 'active' : ''} aria-label="Watching" aria-current={activeTab === 'watching' ? 'page' : undefined} onClick={() => onSwitchTab('watching')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="7" cy="5" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="7" cy="19" r="1"/></svg>
+            <span className="tab-label">Watching</span>
           </button>
           <button
             type="button"
@@ -211,22 +215,18 @@ export function AppShell({
             </svg>
             <span className="tab-label">Plan</span>
           </button>
-          <button type="button" className={activeTab === 'watching' ? 'active' : ''} aria-label="Watching" aria-current={activeTab === 'watching' ? 'page' : undefined} onClick={() => onSwitchTab('watching')}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="7" cy="5" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="7" cy="19" r="1"/></svg>
-            <span className="tab-label">Watching</span>
-          </button>
           <button
             type="button"
-            className={activeTab === 'discover' ? 'active' : ''}
-            aria-label="Discover"
-            aria-current={activeTab === 'discover' ? 'page' : undefined}
-            onClick={() => onSwitchTab('discover')}
+            className={activeTab === 'completed' ? 'active' : ''}
+            aria-label="Completed"
+            aria-current={activeTab === 'completed' ? 'page' : undefined}
+            onClick={() => onSwitchTab('completed')}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="m15.8 8.2-2.5 5.1-5.1 2.5 2.5-5.1 5.1-2.5Z" />
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+              <circle cx="12" cy="12" r="2.5" />
             </svg>
-            <span className="tab-label">Discover</span>
+            <span className="tab-label">Completed</span>
           </button>
           <button
             type="button"

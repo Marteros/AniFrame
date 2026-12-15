@@ -1,8 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 import { useModalScrollLock } from '@/hooks/useModalScrollLock';
 import type { Movie, MovieStatus, TmdbMovie } from '@/types';
-import { MOVIE_GENRES } from './genres';
-import { LANGUAGE_OPTIONS } from './languages';
+import { ANIME_GENRES } from './genres';
 import { DiscoverCard } from './DiscoverCard';
 import { findMovie } from '@/lib/movie';
 
@@ -18,8 +17,6 @@ interface Props {
   onRatingChange(value: number | 'all'): void;
   period: PeriodPreset;
   onPeriodChange(value: PeriodPreset): void;
-  language: string;
-  onLanguageChange(value: string): void;
   loading: boolean;
   error: string;
   movie: TmdbMovie | null;
@@ -39,8 +36,6 @@ export function RandomizerDialog({
   onRatingChange,
   period,
   onPeriodChange,
-  language,
-  onLanguageChange,
   loading,
   error,
   movie,
@@ -78,17 +73,17 @@ export function RandomizerDialog({
             ×
           </button>
         </div>
-        <p className="settings-help randomizer-help">Choose a few filters and find your next series.</p>
+        <p className="settings-help randomizer-help">Choose an anime genre and find your next series.</p>
         <div className="discover-random-controls">
           <label className="select-control" htmlFor="random-genre">
             <select
               id="random-genre"
-              aria-label="Genre"
+              aria-label="Anime genre"
               value={String(genre)}
               onChange={(event) => onGenreChange(event.target.value === 'all' ? 'all' : Number(event.target.value))}
             >
-              <option value="all">All genres</option>
-              {MOVIE_GENRES.map((g) => (
+              <option value="all">All anime genres</option>
+              {ANIME_GENRES.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}
                 </option>
@@ -125,18 +120,8 @@ export function RandomizerDialog({
               <option value="recent">2020–now</option>
             </select>
           </label>
-          <label className="select-control" htmlFor="random-language">
-            <select id="random-language" aria-label="Language" value={language} onChange={(event) => onLanguageChange(event.target.value)}>
-              <option value="all">All languages</option>
-              {LANGUAGE_OPTIONS.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
-          </label>
           <button className="discover-primary discover-random-submit" type="button" onClick={onPick} disabled={loading}>
-            {loading ? 'Searching…'  : movie ? 'Another one' : 'Get suggestion'}
+            {loading ? 'Searching…' : movie ? 'Another one' : 'Find anime'}
           </button>
         </div>
         {error && (

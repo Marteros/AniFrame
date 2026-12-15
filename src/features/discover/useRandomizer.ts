@@ -21,7 +21,6 @@ export function useRandomizer(collection: Movie[]) {
   const [genre, setGenre] = useState<number | 'all'>('all');
   const [rating, setRating] = useState<number | 'all'>('all');
   const [period, setPeriod] = useState<PeriodPreset>('all');
-  const [language, setLanguage] = useState<string>('all');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [movie, setMovie] = useState<TmdbMovie | null>(null);
@@ -51,7 +50,6 @@ export function useRandomizer(collection: Movie[]) {
         ...periodToYears(period),
         ...(genre === 'all' ? {} : { genreId: genre }),
         ...(rating === 'all' ? {} : { minRating: rating }),
-        ...(language === 'all' ? {} : { originalLanguage: language }),
       };
       const avoidIds = new Set(recentIds);
       let picked = await getRandomDiscoveryMovie(
@@ -84,10 +82,10 @@ export function useRandomizer(collection: Movie[]) {
       }
       setMovie(picked);
       if (picked) setRecentIds((current) => [picked.id, ...current.filter((id) => id !== picked.id)].slice(0, 20));
-      else setError('No movie found with these criteria that is not already in your collection. Try broader filters.');
+      else setError('No anime series found with these filters that is not already in your collection. Try broader filters.');
     } catch (reason) {
       setMovie(null);
-      setError(reason instanceof Error ? reason.message : 'Could not fetch a random movie.');
+      setError(reason instanceof Error ? reason.message : 'Could not fetch a random anime series.');
     } finally {
       setLoading(false);
     }
@@ -102,8 +100,6 @@ export function useRandomizer(collection: Movie[]) {
     setRating,
     period,
     setPeriod,
-    language,
-    setLanguage,
     loading,
     error,
     movie,

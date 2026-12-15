@@ -122,8 +122,6 @@ export function DiscoverPage({
         onRatingChange={randomizer.setRating}
         period={randomizer.period}
         onPeriodChange={randomizer.setPeriod}
-        language={randomizer.language}
-        onLanguageChange={randomizer.setLanguage}
         loading={randomizer.loading}
         error={randomizer.error}
         movie={randomizer.movie}

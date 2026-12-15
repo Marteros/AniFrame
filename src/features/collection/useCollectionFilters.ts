@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { matchesSearchQuery } from '@/lib/movie';
-import type { Movie } from '@/types';
+import type { Movie, MovieStatus } from '@/types';
 
 export type SortOrder = 'newest' | 'oldest' | 'title' | 'year' | 'rating';
 export type CollectionView = 'grid' | 'list';
@@ -15,7 +15,7 @@ function readCollectionView(): CollectionView {
   }
 }
 
-export function useCollectionFilters(movies: Movie[], isWatchlist: boolean, query: string) {
+export function useCollectionFilters(movies: Movie[], status: MovieStatus, query: string) {
   const [yearFilter, setYearFilter] = useState('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [collectionView, setCollectionView] = useState<CollectionView>(readCollectionView);
@@ -24,8 +24,8 @@ export function useCollectionFilters(movies: Movie[], isWatchlist: boolean, quer
   const suppressScrollBlurUntil = useRef(0);
 
   const statusMovies = useMemo(
-    () => movies.filter((movie) => movie.status === (isWatchlist ? 'watchlist' : 'seen')),
-    [isWatchlist, movies],
+    () => movies.filter((movie) => movie.status === status),
+    [movies, status],
   );
 
   const years = useMemo(

@@ -39,8 +39,8 @@ export function AgendaPage({ open, movies, onClose, onOpen }: Props) {
     weekEnd.setDate(today.getDate() + 7);
     const monthEnd = new Date(today);
     monthEnd.setMonth(today.getMonth() + 1);
-    const watchlist = movies.filter((m) => m.status === 'watchlist');
-    const upcoming = watchlist
+    const upcomingSeries = movies.filter((m) => m.status === 'plan' || m.status === 'watching');
+    const upcoming = upcomingSeries
       .map((m) => ({ movie: m, date: parseDate(m.nextAirDate || m.releaseDate) }))
       .filter(
         (item): item is { movie: Movie; date: Date } => Boolean(item.date) && startOfDay(item.date as Date) >= today,
@@ -65,7 +65,7 @@ export function AgendaPage({ open, movies, onClose, onOpen }: Props) {
     ].filter((g) => g.items.length);
   }, [movies]);
 
-  const hasAny = movies.some((m) => m.status === 'watchlist');
+  const hasAny = movies.some((m) => m.status === 'plan' || m.status === 'watching');
 
   function formatDate(date?: Date) {
     if (!date) return '';
@@ -92,12 +92,12 @@ export function AgendaPage({ open, movies, onClose, onOpen }: Props) {
         <header className="agenda-header">
           <p className="details-kicker">Agenda</p>
           <h1 id="agenda-title">Coming soon</h1>
-          <p className="agenda-intro">Upcoming releases on your watchlist.</p>
+          <p className="agenda-intro">Upcoming releases for series you plan to watch or are watching.</p>
         </header>
         {!hasAny ? (
-          <p className="agenda-empty">No series on your watchlist yet.</p>
+          <p className="agenda-empty">No series planned or in progress yet.</p>
         ) : !groups.length ? (
-          <p className="agenda-empty">No upcoming releases on your watchlist.</p>
+          <p className="agenda-empty">No upcoming releases for these series.</p>
         ) : (
           <div className="agenda-groups">
             {groups.map((group) => (

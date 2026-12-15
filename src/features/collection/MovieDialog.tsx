@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { Movie, MovieDraft, MovieRating, TmdbMovie } from '@/types';
+import type { Movie, MovieDraft, MovieRating, MovieStatus, TmdbMovie } from '@/types';
 import { toDateInput } from '@/lib/dates';
 import { MovieSearchCombobox } from '@/components/ui/MovieSearchCombobox';
 import { RatingInput } from '@/components/ui/RatingInput';
@@ -19,7 +19,9 @@ export function MovieDialog({ open, movie, onClose, onSave }: Props) {
   const [title, setTitle] = useState('');
   const [year, setYear] = useState('');
   const [releaseDate, setReleaseDate] = useState('');
-  const [status, setStatus] = useState<'seen' | 'watchlist'>('watchlist');
+  const [status, setStatus] = useState<MovieStatus>('plan');
+  const [season, setSeason] = useState('');
+  const [episode, setEpisode] = useState('');
   const [rating, setRating] = useState<MovieRating>();
   const [watchedAt, setWatchedAt] = useState('');
   const [note, setNote] = useState('');
@@ -40,10 +42,12 @@ export function MovieDialog({ open, movie, onClose, onSave }: Props) {
       setTitle(movie?.title || '');
       setYear(movie?.year || '');
       setReleaseDate(movie?.releaseDate || '');
-      const nextStatus = movie?.status || 'watchlist';
+      const nextStatus = movie?.status || 'plan';
       setStatus(nextStatus);
+      setSeason(movie?.season ? String(movie.season) : '');
+      setEpisode(movie?.episode ? String(movie.episode) : '');
       setRating(movie?.rating);
-      setWatchedAt(nextStatus === 'seen' ? toDateInput(movie?.watchedAt) || todayInput() : '');
+      setWatchedAt(nextStatus === 'completed' ? toDateInput(movie?.watchedAt) || todayInput() : '');
       setNote(movie?.note || '');
       setError('');
       setSelected(
@@ -70,8 +74,10 @@ export function MovieDialog({ open, movie, onClose, onSave }: Props) {
       releaseDate: releaseDate || selected?.release_date || undefined,
       nextAirDate: selected?.next_air_date || movie?.nextAirDate,
       status,
-      rating: status === 'seen' ? rating : undefined,
-      watchedAt: status === 'seen' ? watchedAt || todayInput() : undefined,
+      season: Number(season) || undefined,
+      episode: Number(episode) || undefined,
+      rating: status === 'completed' ? rating : undefined,
+      watchedAt: status === 'completed' ? watchedAt || todayInput() : undefined,
       note: note.trim(),
       tmdbId: selected?.id,
       posterPath: selected?.poster_path || undefined,
@@ -140,22 +146,29 @@ export function MovieDialog({ open, movie, onClose, onSave }: Props) {
               id="movie-status"
               value={status}
               onChange={(event) => {
-                const next = event.target.value as 'seen' | 'watchlist';
+                const next = event.target.value as MovieStatus;
                 setStatus(next);
-                if (next === 'seen' && !watchedAt) setWatchedAt(todayInput());
-                if (next === 'watchlist') {
+                if (next === 'completed' && !watchedAt) setWatchedAt(todayInput());
+                if (next === 'plan') {
                   setRating(undefined);
                   setWatchedAt('');
                 }
               }}
             >
-              <option value="watchlist">Watchlist</option>
-              <option value="seen">Seen</option>
+              <option value="plan">Plan to watch</option>
+              <option value="watching">Watching</option>
+              <option value="on_hold">On hold</option>
+              <option value="completed">Completed</option>
+              <option value="dropped">Dropped</option>
             </select>
           </label>
         </div>
-        {status === 'seen' && <RatingInput value={rating} onChange={setRating} />}
-        {status === 'seen' && (
+        {status === 'watching' && <div className="form-row">
+          <label className="form-field" htmlFor="movie-season">Season<input id="movie-season" type="number" min="1" value={season} onChange={(event) => setSeason(event.target.value)} /></label>
+          <label className="form-field" htmlFor="movie-episode">Episode<input id="movie-episode" type="number" min="1" value={episode} onChange={(event) => setEpisode(event.target.value)} /></label>
+        </div>}
+        {status === 'completed' && <RatingInput value={rating} onChange={setRating} />}
+        {status === 'completed' && (
           <label className="form-field" htmlFor="movie-watched-at">
             Watched on
             <input

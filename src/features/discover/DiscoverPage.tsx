@@ -14,7 +14,7 @@ interface Props {
   onQueryChange(value: string): void;
   focusRequest?: number;
   onSearchFocus?(): void;
-  onAdd(movie: TmdbMovie, status: 'seen' | 'watchlist'): boolean;
+  onAdd(movie: TmdbMovie, status: 'completed' | 'plan'): boolean;
   onOpen(movie: TmdbMovie): void;
   hidden?: boolean;
 }
@@ -83,7 +83,7 @@ export function DiscoverPage({
     };
   }, [hidden, selectedSection, hasMore, loading, loadingMore, error, loadMore]);
 
-  function handleAdd(movie: TmdbMovie, status: 'seen' | 'watchlist') {
+  function handleAdd(movie: TmdbMovie, status: 'completed' | 'plan') {
     setActionError('');
     if (!onAdd(movie, status)) setActionError('Could not save. Check the available storage on this device.');
   }

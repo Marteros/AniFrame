@@ -15,12 +15,6 @@ export function CollectionEmpty({ onDiscover, onOpenSettings }: Props) {
       <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z" />
     </svg>
   );
-  const eyeIcon = (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
   const searchIcon = (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="11" cy="11" r="7" />
@@ -38,8 +32,7 @@ export function CollectionEmpty({ onDiscover, onOpenSettings }: Props) {
             <strong>Via Discover</strong>
             <p>
               Search or browse series and add them directly from a poster:{' '}
-              <span className="inline-icon">{bookmarkIcon}</span> for your watchlist or{' '}
-              <span className="inline-icon">{eyeIcon}</span> as seen.
+              <span className="inline-icon">{bookmarkIcon}</span> to plan it, then use the status menu to track progress.
             </p>
           </div>
         </li>
@@ -48,7 +41,7 @@ export function CollectionEmpty({ onDiscover, onOpenSettings }: Props) {
           <div className="onboarding-copy">
             <strong>Search for an anime series</strong>
             <p>
-              Use Search in the top bar to find an anime series, then add it to your watchlist or mark it as seen.
+              Search for an anime series and choose a status. Track your current season and episode while watching.
             </p>
           </div>
         </li>

@@ -1,11 +1,12 @@
-import type { Movie } from '@/types';
+import type { Movie, MovieStatus } from '@/types';
 import { MovieGrid } from './MovieGrid';
 import { ViewToggle } from './ViewToggle';
 import { CollectionToolbar } from './CollectionToolbar';
 import type { CollectionView, SortOrder } from './useCollectionFilters';
 
 interface Props {
-  isWatchlist: boolean;
+  status: MovieStatus;
+  onStatusChange(status: MovieStatus): void;
   movies: Movie[];
   visibleMovies: Movie[];
   query: string;
@@ -27,7 +28,8 @@ interface Props {
 }
 
 export function CollectionPage({
-  isWatchlist,
+  status,
+  onStatusChange,
   movies,
   visibleMovies,
   query,
@@ -47,9 +49,8 @@ export function CollectionPage({
   onDelete,
   onOpen,
 }: Props) {
-  const collectionCount = isWatchlist
-    ? movies.filter((movie) => movie.status === 'watchlist').length
-    : movies.filter((movie) => movie.status === 'seen').length;
+  const collectionCount = movies.filter((movie) => movie.status === status).length;
+  const label = status === 'plan' ? 'Plan to watch' : status === 'watching' ? 'Watching' : status === 'completed' ? 'Completed' : status === 'on_hold' ? 'On hold' : 'Dropped';
 
   const emptyMessage =
     query && !visibleMovies.length
@@ -57,23 +58,26 @@ export function CollectionPage({
       : !collectionCount && yearFilter !== 'all'
         ? 'No series match your filters'
         : !collectionCount
-          ? isWatchlist
-            ? 'No series on your watchlist yet'
-            : 'No seen series yet'
+          ? `No series in ${label.toLowerCase()} yet`
           : undefined;
 
   return (
     <main className="app">
-      <section className="collection" aria-label={isWatchlist ? 'Watchlist' : 'Seen'}>
+      <section className="collection" aria-label={label}>
         <div className="mobile-collection-heading">
           <div className="mobile-collection-title">
-            <h1>{isWatchlist ? 'Watchlist' : 'Seen'}</h1>
+            <h1>{label}</h1>
             <span aria-label={`${collectionCount} ${collectionCount === 1 ? 'series' : 'series'}`}>
               {collectionCount}
             </span>
           </div>
           <ViewToggle view={collectionView} onChange={onCollectionViewChange} className="mobile-view-toggle" />
         </div>
+        <label className="collection-status-filter">Status
+          <select value={status} onChange={(event) => onStatusChange(event.target.value as MovieStatus)}>
+            <option value="plan">Plan to watch</option><option value="watching">Watching</option><option value="on_hold">On hold</option><option value="completed">Completed</option><option value="dropped">Dropped</option>
+          </select>
+        </label>
         <CollectionToolbar
           query={query}
           onQueryChange={onQueryChange}

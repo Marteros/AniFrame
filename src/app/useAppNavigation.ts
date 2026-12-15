@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
+import type { MovieStatus } from '@/types';
 
-export type AppTab = 'history' | 'watchlist' | 'discover' | 'insights';
+export type AppTab = MovieStatus | 'discover' | 'insights';
 
 export function useAppNavigation() {
-  const [activeTab, setActiveTab] = useState<AppTab>('history');
+  const [activeTab, setActiveTab] = useState<AppTab>('completed');
   const [discoverMounted, setDiscoverMounted] = useState(false);
 
   const switchTab = useCallback((tab: AppTab) => {

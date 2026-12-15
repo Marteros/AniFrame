@@ -26,7 +26,7 @@ interface Props {
   collection: Movie[];
   onPick(): void;
   onOpenMovie(movie: TmdbMovie): void;
-  onAddMovie(movie: TmdbMovie, status: 'seen' | 'watchlist'): void;
+  onAddMovie(movie: TmdbMovie, status: 'completed' | 'plan'): void;
 }
 
 export function RandomizerDialog({

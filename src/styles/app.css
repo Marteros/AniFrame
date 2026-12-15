@@ -33,6 +33,24 @@ button {
   gap: 16px;
   margin-bottom: 20px;
 }
+.collection-status-filter {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.collection-status-filter select {
+  min-height: 36px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-strong);
+  font: inherit;
+}
 .movie-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
@@ -911,34 +929,11 @@ select:focus-visible {
 .remove-token {
   color: var(--danger);
 }
-.trakt-settings {
-  margin-top: 28px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-.trakt-settings h3 {
-  margin: 0;
-  color: var(--ink);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 21px;
-  font-weight: 500;
-}
-.trakt-action {
-  margin-top: 14px;
-}
-.trakt-message {
+.status-message {
   margin: 12px 0 0;
   color: var(--link);
   font-size: 13px;
   line-height: 1.45;
-}
-.trakt-settings .settings-help:last-child {
-  color: var(--muted);
-  line-height: 1.5;
-}
-.trakt-action:disabled {
-  opacity: 0.6;
-  cursor: wait;
 }
 .storage-error {
   border-left: 3px solid var(--danger);
@@ -2986,14 +2981,12 @@ html.modal-open body {
   }
 }
 /* --- Back-up & inzichten --- */
-.backup-settings,
-.trakt-settings {
+.backup-settings {
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--line-4);
 }
-.backup-settings h3,
-.trakt-settings h3 {
+.backup-settings h3 {
   margin: 0 0 10px;
   color: var(--ink);
   font-size: 15px;
@@ -3030,14 +3023,6 @@ html.modal-open body {
 .backup-mode-control select:focus-visible {
   border-color: var(--link);
   box-shadow: 0 0 0 3px var(--accent-focus);
-}
-.trakt-action {
-  margin-top: 8px;
-}
-.settings-scroll > .trakt-settings:first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
 }
 
 .insights-page {

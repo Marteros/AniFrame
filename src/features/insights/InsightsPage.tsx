@@ -26,24 +26,29 @@ export function InsightsPage({ movies, onOpen }: Props) {
       </div>
       <section className="insights-grid" aria-label="Statistics">
         <article className="insight-card highlight">
-          <h2>Seen</h2>
+          <h2>Completed</h2>
           <p className="insight-value">{stats.seen.length}</p>
-          <p className="insight-sub">series total</p>
+          <p className="insight-sub">series completed</p>
         </article>
         <article className="insight-card">
-          <h2>Watchlist</h2>
+          <h2>Plan to watch</h2>
           <p className="insight-value">{stats.watchlist.length}</p>
           <p className="insight-sub">still to watch</p>
         </article>
         <article className="insight-card">
+          <h2>Watching</h2>
+          <p className="insight-value">{stats.watching.length}</p>
+          <p className="insight-sub">in progress</p>
+        </article>
+        <article className="insight-card">
           <h2>This year</h2>
           <p className="insight-value">{stats.seenThisYear}</p>
-          <p className="insight-sub">seen in {new Date().getFullYear()}</p>
+          <p className="insight-sub">completed in {new Date().getFullYear()}</p>
         </article>
         <article className="insight-card">
           <h2>This month</h2>
           <p className="insight-value">{stats.seenThisMonth}</p>
-          <p className="insight-sub">seen</p>
+          <p className="insight-sub">completed</p>
         </article>
         <article className="insight-card">
           <h2>Average</h2>
@@ -53,13 +58,6 @@ export function InsightsPage({ movies, onOpen }: Props) {
               : '–'}
           </p>
           <p className="insight-sub">{stats.ratingsCount ? `from ${stats.ratingsCount} ratings` : 'no ratings yet'}</p>
-        </article>
-        <article className="insight-card">
-          <h2>Watch time</h2>
-          <p className="insight-value">{stats.runtimeCount ? `${Math.round(stats.totalRuntime / 60)} h` : '–'}</p>
-          <p className="insight-sub">
-            {stats.runtimeCount ? `based on ${stats.runtimeCount} series` : 'no runtime data yet'}
-          </p>
         </article>
       </section>
 
@@ -83,7 +81,7 @@ export function InsightsPage({ movies, onOpen }: Props) {
 
       {!!stats.months.length && (
         <section className="insight-section" aria-labelledby="months-title">
-          <h2 id="months-title">Seen per month</h2>
+          <h2 id="months-title">Completed per month</h2>
           <div className="month-bars">
             {stats.months.map(([key, count]) => (
               <div className="month-bar-row" key={key}>
@@ -126,7 +124,7 @@ export function InsightsPage({ movies, onOpen }: Props) {
 
       {!!stats.recent.length && (
         <section className="insight-section" aria-labelledby="recent-title">
-          <h2 id="recent-title">Recently seen</h2>
+          <h2 id="recent-title">Recently completed</h2>
           <ul className="insight-list">
             {stats.recent.map((movie) => (
               <li key={movie.id}>
@@ -140,7 +138,7 @@ export function InsightsPage({ movies, onOpen }: Props) {
         </section>
       )}
 
-      {!stats.seen.length && <p className="insight-empty">Mark series as seen to see your recap here.</p>}
+      {!stats.seen.length && <p className="insight-empty">Complete series to see your recap here.</p>}
     </main>
   );
 }

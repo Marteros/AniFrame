@@ -24,18 +24,19 @@ import { readOverlay } from '@/lib/overlayState';
 import { downloadBackup, importBackup, type ImportMode } from '@/services/backup';
 import { applyTheme, getStoredThemeMode, saveThemeMode, type ThemeMode } from '@/services/theme';
 import { migrateSettings } from '@/services/settingsStore';
+import type { MovieStatus } from '@/types';
 
 export default function App() {
   useTrackpadBackGesture();
   const collection = useCollection();
   const { movies, storageError } = collection;
   const nav = useAppNavigation();
-  const isWatchlist = nav.activeTab === 'watchlist';
+  const collectionStatus: MovieStatus = nav.activeTab === 'plan' || nav.activeTab === 'watching' || nav.activeTab === 'on_hold' || nav.activeTab === 'dropped' ? nav.activeTab : 'completed';
   const [searchQuery, setSearchQuery] = useState('');
   const searchOriginTab = useRef<AppTab | null>(null);
   /** Bumped on search-driven page switches so the destination search field keeps focus. */
   const [searchFocusRequest, setSearchFocusRequest] = useState(0);
-  const filters = useCollectionFilters(movies, isWatchlist, searchQuery);
+  const filters = useCollectionFilters(movies, collectionStatus, searchQuery);
 
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => getStoredThemeMode());
   const discoverPrefetched = useRef(false);
@@ -193,16 +194,17 @@ export default function App() {
       searchValue={searchQuery}
       onSearchChange={changeSearchQuery}
       onSearchFocus={prefetchDiscover}
-      showMobileFilter={nav.activeTab === 'history' || nav.activeTab === 'watchlist'}
+      showMobileFilter={nav.activeTab !== 'discover' && nav.activeTab !== 'insights'}
       mobileFilterActive={filters.yearFilter !== 'all' || filters.sortOrder !== 'newest'}
       mobileFiltersOpen={filters.mobileFiltersOpen}
       onMobileFilterToggle={() => (filters.mobileFiltersOpen ? filtersOverlay.close() : openFilters())}
       storageError={storageError}
       shareNotice={shareNotice}
     >
-      {(nav.activeTab === 'history' || nav.activeTab === 'watchlist') && (
+      {(nav.activeTab !== 'discover' && nav.activeTab !== 'insights') && (
         <CollectionPage
-          isWatchlist={isWatchlist}
+          status={collectionStatus}
+          onStatusChange={(status) => nav.switchTab(status)}
           movies={movies}
           visibleMovies={filters.visibleMovies}
           query={searchQuery}

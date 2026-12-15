@@ -28,7 +28,7 @@ interface Props {
 
 export function MovieCard({ movie, view = 'grid', onEdit, onDelete, onOpen }: Props) {
   const poster = tmdbPoster(movie.posterPath);
-  const release = movie.status === 'watchlist' ? releaseLabel(movie.releaseDate) : '';
+  const release = movie.status === 'plan' ? releaseLabel(movie.releaseDate) : '';
   if (view === 'list') {
     return (
       <article className="movie-list-item">
@@ -59,6 +59,7 @@ export function MovieCard({ movie, view = 'grid', onEdit, onDelete, onOpen }: Pr
             {movie.year ? <span className="movie-list-year"> · {movie.year}</span> : null}
           </span>
           <span className="movie-list-meta">
+            {movie.status === 'watching' && (movie.season || movie.episode) ? <span>S{movie.season || '?'} · E{movie.episode || '?'}</span> : null}
             {movie.rating ? (
               <span className="card-stars" aria-label={`${movie.rating} out of 5 stars`}>
                 {'★'.repeat(movie.rating)}
@@ -150,8 +151,9 @@ export function MovieCard({ movie, view = 'grid', onEdit, onDelete, onOpen }: Pr
           <h2 className="card-title">{movie.title}</h2>
           {movie.year && <span className="card-year">{movie.year}</span>}
         </div>
-        {(movie.rating || release) && (
+        {(movie.rating || release || movie.status === 'watching' && (movie.season || movie.episode)) && (
           <div className="card-meta">
+            {movie.status === 'watching' && (movie.season || movie.episode) && <span>S{movie.season || '?'} · E{movie.episode || '?'}</span>}
             {movie.rating ? (
               <span className="card-stars" aria-label={`${movie.rating} out of 5 stars`}>
                 {'★'.repeat(movie.rating)}

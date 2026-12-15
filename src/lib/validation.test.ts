@@ -4,7 +4,7 @@ import { normalizeMovie } from './validation';
 const valid = {
   id: 'id-1',
   title: 'Arrival',
-  status: 'seen',
+  status: 'completed',
   palette: 1,
   addedAt: 100,
   rating: 4,
@@ -23,7 +23,7 @@ describe('normalizeMovie', () => {
   });
 
   it('drops rating and watchedAt for watchlist movies', () => {
-    const result = normalizeMovie({ ...valid, status: 'watchlist' });
+    const result = normalizeMovie({ ...valid, status: 'plan' });
     expect(result?.rating).toBeUndefined();
     expect(result?.watchedAt).toBeUndefined();
   });

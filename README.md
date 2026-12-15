@@ -4,10 +4,11 @@ Personal anime TV-series tracker built with React, TypeScript, and Vite. Your co
 
 ## Features
 
-- Track anime series as Seen or Watchlist, with ratings, notes, and dates
+- Track series as Plan to watch, Watching, On hold, Completed, or Dropped
+- Record the current season and episode for series in progress
 - Search series and browse anime by popularity, rating, genre, or air date
 - Series details, voice cast, trailers, and related series
-- Upcoming-air-date agenda and viewing insights
+- Upcoming-air-date agenda for planned and currently watched series, plus series-focused insights
 - Import/export collection backups
 - Installable PWA with offline app shell
 
@@ -33,6 +34,8 @@ The browser sends TMDb requests through `https://aniframe-proxy.levonmarteros.wo
 To deploy the separate Worker, authenticate Wrangler with Cloudflare, set its secret with `npx wrangler secret put TMDB_TOKEN --config worker/wrangler.toml`, then run `npm run worker:deploy`. Set `ALLOWED_ORIGINS` only if you need to restrict the default app and local-development origins.
 
 AniFrame uses TMDb but is not endorsed or certified by TMDb.
+
+Older entries are migrated when loaded: Seen becomes Completed and Watchlist becomes Plan to watch. Trakt integration has been removed; old Trakt credentials are cleared from local storage on launch.
 
 ## Privacy and data
 

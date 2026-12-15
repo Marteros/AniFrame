@@ -4,6 +4,7 @@ import { monthKey } from '@/lib/dates';
 export interface InsightsStats {
   seen: Movie[];
   watchlist: Movie[];
+  watching: Movie[];
   seenThisYear: number;
   seenThisMonth: number;
   avgRating: number;
@@ -18,8 +19,9 @@ export interface InsightsStats {
 }
 
 export function computeInsights(movies: Movie[], now = new Date()): InsightsStats {
-  const seen = movies.filter((m) => m.status === 'seen');
-  const watchlist = movies.filter((m) => m.status === 'watchlist');
+  const seen = movies.filter((m) => m.status === 'completed');
+  const watchlist = movies.filter((m) => m.status === 'plan');
+  const watching = movies.filter((m) => m.status === 'watching');
   const thisYear = now.getFullYear();
   const thisMonthKey = monthKey(now.getTime());
 
@@ -66,6 +68,7 @@ export function computeInsights(movies: Movie[], now = new Date()): InsightsStat
   return {
     seen,
     watchlist,
+    watching,
     seenThisYear,
     seenThisMonth,
     avgRating,

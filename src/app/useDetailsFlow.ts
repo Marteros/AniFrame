@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useHistoryOverlay } from '@/hooks/useHistoryOverlay';
 import { readOverlay } from '@/lib/overlayState';
 import { findMovie } from '@/lib/movie';
-import type { Movie, TmdbCastMember, TmdbMovie } from '@/types';
+import type { Movie, MovieStatus, TmdbCastMember, TmdbMovie } from '@/types';
 
 function createId() {
   return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -43,7 +43,7 @@ export function useDetailsFlow(collection: CollectionApi) {
           year: payload.discovery.release_date?.slice(0, 4),
           releaseDate: payload.discovery.release_date || undefined,
           nextAirDate: payload.discovery.next_air_date,
-          status: 'watchlist',
+          status: 'plan',
           posterPath: payload.discovery.poster_path || undefined,
           palette: 0,
           addedAt: Date.now(),
@@ -72,7 +72,7 @@ export function useDetailsFlow(collection: CollectionApi) {
         year: details.discovery.release_date?.slice(0, 4),
         releaseDate: details.discovery.release_date || undefined,
         nextAirDate: details.discovery.next_air_date,
-        status: 'watchlist',
+        status: 'plan',
         posterPath: details.discovery.poster_path || undefined,
         palette: 0,
         addedAt: Date.now(),
@@ -118,7 +118,7 @@ export function useDetailsFlow(collection: CollectionApi) {
         year: movie.release_date?.slice(0, 4),
         releaseDate: movie.release_date || undefined,
         nextAirDate: movie.next_air_date,
-        status: 'watchlist',
+        status: 'plan',
         posterPath: movie.poster_path || undefined,
         palette: 0,
         addedAt: Date.now(),
@@ -153,11 +153,11 @@ export function useDetailsFlow(collection: CollectionApi) {
     window.history.go(-depth);
   }
 
-  function saveDiscoveredMovie(movie: TmdbMovie, status: 'seen' | 'watchlist' = 'watchlist'): Movie | undefined {
+  function saveDiscoveredMovie(movie: TmdbMovie, status: MovieStatus = 'plan'): Movie | undefined {
     const existing = findSavedMovie(movie);
     if (existing) {
-      if (status === 'seen' && existing.status === 'watchlist') {
-        const updated: Movie = { ...existing, status: 'seen', watchedAt: existing.watchedAt ?? Date.now() };
+      if (status === 'completed' && existing.status === 'plan') {
+        const updated: Movie = { ...existing, status: 'completed', watchedAt: existing.watchedAt ?? Date.now() };
         return collection.updateMovie(existing.id, updated) ? updated : undefined;
       }
       return existing;
@@ -173,12 +173,12 @@ export function useDetailsFlow(collection: CollectionApi) {
       posterPath: movie.poster_path || undefined,
       palette: Math.floor(Math.random() * 8),
       addedAt: Date.now(),
-      watchedAt: status === 'seen' ? Date.now() : undefined,
+      watchedAt: status === 'completed' ? Date.now() : undefined,
     };
     return collection.addMovie(saved) ? saved : undefined;
   }
 
-  function setMovieStatusFromDetails(movie: Movie, status: 'seen' | 'watchlist'): boolean {
+  function setMovieStatusFromDetails(movie: Movie, status: MovieStatus): boolean {
     if (selectedDiscoveryMovie) {
       const saved = saveDiscoveredMovie(selectedDiscoveryMovie, status);
       if (saved) {
@@ -190,8 +190,8 @@ export function useDetailsFlow(collection: CollectionApi) {
     const nextMovie: Movie = {
       ...movie,
       status,
-      watchedAt: status === 'seen' ? (movie.watchedAt ?? Date.now()) : undefined,
-      rating: status === 'seen' ? movie.rating : undefined,
+      watchedAt: status === 'completed' ? (movie.watchedAt ?? Date.now()) : undefined,
+      rating: status === 'completed' ? movie.rating : undefined,
     };
     if (!collection.updateMovie(movie.id, nextMovie)) return false;
     setSelectedMovie(nextMovie);
@@ -199,7 +199,7 @@ export function useDetailsFlow(collection: CollectionApi) {
   }
 
   function setMovieRatingFromDetails(movie: Movie, rating?: Movie['rating']) {
-    if (movie.status !== 'seen') return;
+    if (movie.status !== 'completed') return;
     const nextMovie: Movie = { ...movie, rating };
     if (collection.updateMovie(movie.id, nextMovie)) setSelectedMovie(nextMovie);
   }

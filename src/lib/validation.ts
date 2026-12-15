@@ -1,7 +1,7 @@
 import type { Movie, MovieRating, MovieStatus } from '@/types';
 
-function isStatus(value: unknown): value is MovieStatus {
-  return value === 'seen' || value === 'watchlist';
+function isStatus(value: unknown): value is MovieStatus | 'seen' | 'watchlist' {
+  return value === 'plan' || value === 'watching' || value === 'on_hold' || value === 'completed' || value === 'dropped' || value === 'seen' || value === 'watchlist';
 }
 
 export function isMovieRating(value: unknown): value is MovieRating {
@@ -14,13 +14,14 @@ export function isMovieRating(value: unknown): value is MovieRating {
  */
 export function normalizeMovie(value: unknown): Movie | null {
   if (!value || typeof value !== 'object') return null;
-  const raw = value as Partial<Movie> & Record<string, unknown>;
+  const raw = value as Partial<Omit<Movie, 'status'>> & Record<string, unknown>;
   if (typeof raw.id !== 'string' || typeof raw.title !== 'string' || !isStatus(raw.status)) return null;
   const addedAt = typeof raw.addedAt === 'number' && Number.isFinite(raw.addedAt) ? raw.addedAt : Date.now();
+  const status: MovieStatus = raw.status === 'seen' ? 'completed' : raw.status === 'watchlist' ? 'plan' : raw.status;
   const movie: Movie = {
     id: raw.id,
     title: raw.title,
-    status: raw.status,
+    status,
     palette: typeof raw.palette === 'number' && Number.isFinite(raw.palette) ? raw.palette : 0,
     addedAt,
   };
@@ -32,12 +33,14 @@ export function normalizeMovie(value: unknown): Movie | null {
   if (typeof raw.releaseDate === 'string' && raw.releaseDate) movie.releaseDate = raw.releaseDate;
   if (typeof raw.nextAirDate === 'string' && raw.nextAirDate) movie.nextAirDate = raw.nextAirDate;
   if (typeof raw.watchedAt === 'number' && Number.isFinite(raw.watchedAt)) movie.watchedAt = raw.watchedAt;
+  if (typeof raw.season === 'number' && Number.isInteger(raw.season) && raw.season > 0) movie.season = raw.season;
+  if (typeof raw.episode === 'number' && Number.isInteger(raw.episode) && raw.episode > 0) movie.episode = raw.episode;
   if (typeof raw.runtime === 'number' && Number.isFinite(raw.runtime) && raw.runtime > 0) movie.runtime = raw.runtime;
   if (Array.isArray(raw.genres)) {
     const genres = raw.genres.filter((genre): genre is string => typeof genre === 'string' && genre.trim().length > 0);
     if (genres.length) movie.genres = genres;
   }
-  if (movie.status === 'watchlist') {
+  if (movie.status === 'plan' || movie.status === 'dropped') {
     delete movie.rating;
     delete movie.watchedAt;
   }

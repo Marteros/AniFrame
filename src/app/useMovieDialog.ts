@@ -47,7 +47,7 @@ export function useMovieDialog(
     if (duplicate) return `“${duplicate.title}” is already in your collection. You can edit that series.`;
     const old = editingMovie;
     const watchedAt =
-      draft.status === 'seen' ? (parseDateOnly(draft.watchedAt) ?? old?.watchedAt ?? Date.now()) : undefined;
+      draft.status === 'completed' ? (parseDateOnly(draft.watchedAt) ?? old?.watchedAt ?? Date.now()) : undefined;
     const nextMovie: Movie = {
       id: old?.id || createId(),
       title: draft.title,
@@ -55,7 +55,9 @@ export function useMovieDialog(
       releaseDate: draft.releaseDate || old?.releaseDate,
       nextAirDate: draft.nextAirDate || old?.nextAirDate,
       status: draft.status,
-      rating: draft.status === 'seen' ? draft.rating : undefined,
+      season: draft.season,
+      episode: draft.episode,
+      rating: draft.status === 'completed' ? draft.rating : undefined,
       note: draft.note || undefined,
       tmdbId: draft.tmdbId,
       posterPath: draft.posterPath || old?.posterPath,

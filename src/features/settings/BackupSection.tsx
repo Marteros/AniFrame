@@ -76,7 +76,7 @@ export function BackupSection({ onExport, onImport }: Props) {
         onChange={handleImportFile}
       />
       {message && (
-        <p className="trakt-message" role="status">
+        <p className="status-message" role="status">
           {message}
         </p>
       )}

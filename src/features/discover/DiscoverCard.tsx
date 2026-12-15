@@ -5,20 +5,20 @@ interface Props {
   movie: TmdbMovie;
   saved?: Movie;
   onOpen(movie: TmdbMovie): void;
-  onAdd(movie: TmdbMovie, status: 'seen' | 'watchlist'): void;
+  onAdd(movie: TmdbMovie, status: 'completed' | 'plan'): void;
 }
 
 export function DiscoverCard({ movie, saved, onOpen, onAdd }: Props) {
   const poster = tmdbPoster(movie.poster_path, 'w342');
   const vote = movie.vote_average?.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const onWatchlist = saved?.status === 'watchlist';
-  const isSeen = saved?.status === 'seen';
+  const onWatchlist = saved?.status === 'plan';
+  const isSeen = saved?.status === 'completed';
   const watchlistLabel = isSeen
-    ? `${movie.title} is already seen`
+    ? `${movie.title} is already completed`
     : onWatchlist
-      ? `${movie.title} is on your watchlist`
-      : `Add ${movie.title} to your watchlist`;
-  const seenLabel = isSeen ? `${movie.title} is seen` : `Mark ${movie.title} as seen`;
+      ? `${movie.title} is planned`
+      : `Plan to watch ${movie.title}`;
+  const seenLabel = isSeen ? `${movie.title} is completed` : `Mark ${movie.title} completed`;
   const bookmarkIcon = (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z" />
@@ -54,9 +54,9 @@ export function DiscoverCard({ movie, saved, onOpen, onAdd }: Props) {
               className={`discover-poster-action${onWatchlist ? ' saved' : ''}`}
               type="button"
               aria-label={watchlistLabel}
-              title={onWatchlist ? 'On watchlist' : 'Add to watchlist'}
+              title={onWatchlist ? 'Planned' : 'Plan to watch'}
               disabled={Boolean(saved)}
-              onClick={() => onAdd(movie, 'watchlist')}
+              onClick={() => onAdd(movie, 'plan')}
             >
               {bookmarkIcon}
             </button>
@@ -65,9 +65,9 @@ export function DiscoverCard({ movie, saved, onOpen, onAdd }: Props) {
             className={`discover-poster-action${isSeen ? ' saved' : ''}`}
             type="button"
             aria-label={seenLabel}
-            title={isSeen ? 'Seen' : 'Mark as seen'}
+            title={isSeen ? 'Completed' : 'Mark completed'}
             disabled={isSeen}
-            onClick={() => onAdd(movie, 'seen')}
+            onClick={() => onAdd(movie, 'completed')}
           >
             {eyeIcon}
           </button>

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Movie, MovieRating, TmdbCastMember, TmdbMovie } from '@/types';
+import type { Movie, MovieRating, MovieStatus, TmdbCastMember, TmdbMovie } from '@/types';
 import { tmdbPoster } from '@/services/tmdb';
 import { shareOrCopyMovie } from '@/services/share';
 import { useModalScrollLock } from '@/hooks/useModalScrollLock';
@@ -14,7 +14,7 @@ interface Props {
   onClose(): void;
   onCloseAll(): void;
   discoveryPreview?: boolean;
-  onSetStatus(status: 'seen' | 'watchlist'): boolean;
+  onSetStatus(status: MovieStatus): boolean;
   onSetRating(rating?: MovieRating): void;
   onRemove(): boolean;
   onEdit?(movie: Movie): void;
@@ -129,7 +129,7 @@ export function MovieDetailsPage({
     ? details.vote_average.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
     : '';
 
-  function toggleStatus(status: 'seen' | 'watchlist') {
+  function toggleStatus(status: MovieStatus) {
     if (discoveryPreview) {
       if (onSetStatus(status)) setStatusMessage('');
       return;
@@ -273,29 +273,31 @@ export function MovieDetailsPage({
               </div>
             </div>
             <div className="details-controls">
-              {movie.status === 'seen' && watchedLabel && <p className="details-watched">Seen on {watchedLabel}</p>}
+              {!discoveryPreview && <p className="details-watched">Status: {movie.status === 'plan' ? 'Plan to watch' : movie.status === 'on_hold' ? 'On hold' : movie.status === 'completed' ? 'Completed' : movie.status === 'dropped' ? 'Dropped' : 'Watching'}</p>}
+              {!discoveryPreview && movie.status === 'watching' && (movie.season || movie.episode) && <p className="details-watched">Progress: Season {movie.season || '—'}, episode {movie.episode || '—'}</p>}
+              {movie.status === 'completed' && watchedLabel && <p className="details-watched">Completed on {watchedLabel}</p>}
               <div className="details-status-actions" role="group" aria-label="Series actions">
                 <button
                   type="button"
-                  className={`details-status-button seen${!discoveryPreview && movie.status === 'seen' ? ' active' : ''}`}
-                  aria-pressed={!discoveryPreview && movie.status === 'seen'}
-                  title={!discoveryPreview && movie.status === 'seen' ? 'Remove from collection' : 'Mark as seen'}
-                  onClick={() => toggleStatus('seen')}
+                  className={`details-status-button seen${!discoveryPreview && movie.status === 'completed' ? ' active' : ''}`}
+                  aria-pressed={!discoveryPreview && movie.status === 'completed'}
+                  title={!discoveryPreview && movie.status === 'completed' ? 'Remove from collection' : 'Mark completed'}
+                  onClick={() => toggleStatus('completed')}
                 >
-                  {!discoveryPreview && movie.status === 'seen' ? checkIcon : plusIcon}
-                  <span>Seen</span>
+                  {!discoveryPreview && movie.status === 'completed' ? checkIcon : plusIcon}
+                  <span>Completed</span>
                 </button>
                 <button
                   type="button"
-                  className={`details-status-button watchlist${!discoveryPreview && movie.status === 'watchlist' ? ' active' : ''}`}
-                  aria-pressed={!discoveryPreview && movie.status === 'watchlist'}
+                  className={`details-status-button watchlist${!discoveryPreview && movie.status === 'plan' ? ' active' : ''}`}
+                  aria-pressed={!discoveryPreview && movie.status === 'plan'}
                   title={
-                    !discoveryPreview && movie.status === 'watchlist' ? 'Remove from collection' : 'Add to watchlist'
+                    !discoveryPreview && movie.status === 'plan' ? 'Remove from collection' : 'Plan to watch'
                   }
-                  onClick={() => toggleStatus('watchlist')}
+                  onClick={() => toggleStatus('plan')}
                 >
-                  {!discoveryPreview && movie.status === 'watchlist' ? checkIcon : plusIcon}
-                  <span>Watchlist</span>
+                  {!discoveryPreview && movie.status === 'plan' ? checkIcon : plusIcon}
+                  <span>Plan to watch</span>
                 </button>
                 {trailer && (
                   <button className="details-trailer-button" type="button" onClick={openTrailer}>
@@ -334,7 +336,7 @@ export function MovieDetailsPage({
                   </section>
                 </>
               )}
-              {!discoveryPreview && movie.status === 'seen' && (
+              {!discoveryPreview && movie.status === 'completed' && (
                 <div className="details-inline-rating">
                   <RatingInput value={movie.rating} onChange={onSetRating} idPrefix={`details-${movie.id}`} />
                 </div>

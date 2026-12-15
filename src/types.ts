@@ -1,4 +1,4 @@
-export type MovieStatus = 'seen' | 'watchlist';
+export type MovieStatus = 'plan' | 'watching' | 'on_hold' | 'completed' | 'dropped';
 export type MovieRating = 1 | 2 | 3 | 4 | 5;
 
 export interface Movie {
@@ -9,6 +9,8 @@ export interface Movie {
   releaseDate?: string;
   nextAirDate?: string;
   status: MovieStatus;
+  season?: number;
+  episode?: number;
   rating?: MovieRating;
   note?: string;
   posterPath?: string;
@@ -70,6 +72,8 @@ export interface MovieDraft {
   releaseDate?: string;
   nextAirDate?: string;
   status: MovieStatus;
+  season?: number;
+  episode?: number;
   rating?: MovieRating;
   note: string;
   tmdbId?: number;

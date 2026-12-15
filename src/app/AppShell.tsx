@@ -169,7 +169,7 @@ export function AppShell({
         </p>
       )}
       {shareNotice && (
-        <p className="trakt-message" role="status">
+        <p className="status-message" role="status">
           {shareNotice}
         </p>
       )}
@@ -188,28 +188,32 @@ export function AppShell({
         <nav className="mobile-bottom-tabs" aria-label="Main navigation">
           <button
             type="button"
-            className={activeTab === 'history' ? 'active' : ''}
-            aria-label="Seen"
-            aria-current={activeTab === 'history' ? 'page' : undefined}
-            onClick={() => onSwitchTab('history')}
+            className={activeTab === 'completed' ? 'active' : ''}
+            aria-label="Completed"
+            aria-current={activeTab === 'completed' ? 'page' : undefined}
+            onClick={() => onSwitchTab('completed')}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
               <circle cx="12" cy="12" r="2.5" />
             </svg>
-            <span className="tab-label">Seen</span>
+            <span className="tab-label">Completed</span>
           </button>
           <button
             type="button"
-            className={activeTab === 'watchlist' ? 'active' : ''}
-            aria-label="Watchlist"
-            aria-current={activeTab === 'watchlist' ? 'page' : undefined}
-            onClick={() => onSwitchTab('watchlist')}
+            className={activeTab === 'plan' ? 'active' : ''}
+            aria-label="Plan to watch"
+            aria-current={activeTab === 'plan' ? 'page' : undefined}
+            onClick={() => onSwitchTab('plan')}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z" />
             </svg>
-            <span className="tab-label">Watchlist</span>
+            <span className="tab-label">Plan</span>
+          </button>
+          <button type="button" className={activeTab === 'watching' ? 'active' : ''} aria-label="Watching" aria-current={activeTab === 'watching' ? 'page' : undefined} onClick={() => onSwitchTab('watching')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="7" cy="5" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="7" cy="19" r="1"/></svg>
+            <span className="tab-label">Watching</span>
           </button>
           <button
             type="button"

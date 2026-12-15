@@ -13,7 +13,7 @@ const movie: Movie = {
   id: 'id-1',
   title: 'Arrival',
   year: '2016',
-  status: 'seen',
+  status: 'completed',
   palette: 0,
   addedAt: 1,
 };

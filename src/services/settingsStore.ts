@@ -1,57 +1,15 @@
-import type { TraktCredentials } from './trakt';
+const LEGACY_KEYS = [
+  'aniframe-trakt-settings-v1',
+  'aniframe-trakt-pkce-verifier',
+  'aniframe-trakt-pkce-state',
+  'aniframe-tmdb-token-v1',
+];
 
-const TRAKT_SETTINGS_KEY = 'aniframe-trakt-settings-v1';
-const LEGACY_TOKEN_KEY = 'aniframe-tmdb-token-v1';
-
-interface StoredTraktSettings {
-  clientId?: string;
-  clientSecret?: string;
-  accessToken?: string;
-  refreshToken?: string;
-  expiresAt?: number;
-}
-
-const EMPTY: TraktCredentials = { clientId: '', accessToken: '', refreshToken: '', expiresAt: 0 };
-
-export function getTraktSettings(): TraktCredentials {
-  try {
-    const saved = JSON.parse(localStorage.getItem(TRAKT_SETTINGS_KEY) || '{}') as StoredTraktSettings;
-    return {
-      clientId: saved.clientId || '',
-      accessToken: saved.accessToken || '',
-      refreshToken: saved.refreshToken || '',
-      expiresAt: saved.expiresAt || 0,
-    };
-  } catch {
-    return { ...EMPTY };
-  }
-}
-
-export function saveTraktSettings(value: TraktCredentials): void {
-  localStorage.setItem(TRAKT_SETTINGS_KEY, JSON.stringify(value));
-}
-
-export function clearTraktSettings(): void {
-  localStorage.removeItem(TRAKT_SETTINGS_KEY);
-}
-
-/** One-time cleanup of credentials from older versions. */
+/** Remove credentials left by integrations from older AniFrame versions. */
 export function migrateSettings(): void {
   try {
-    localStorage.removeItem(LEGACY_TOKEN_KEY);
-    const raw = localStorage.getItem(TRAKT_SETTINGS_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw) as StoredTraktSettings;
-    if (saved.clientSecret) {
-      const clean: TraktCredentials = {
-        clientId: saved.clientId || '',
-        accessToken: saved.accessToken || '',
-        refreshToken: saved.refreshToken || '',
-        expiresAt: saved.expiresAt || 0,
-      };
-      localStorage.setItem(TRAKT_SETTINGS_KEY, JSON.stringify(clean));
-    }
+    LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
   } catch {
-    /* Ignore unavailable or malformed legacy storage. */
+    /* Ignore unavailable browser storage. */
   }
 }

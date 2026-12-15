@@ -1,6 +1,6 @@
 const RAIL_ITEMS = 6;
 const SEARCH_ITEMS = 10;
-const OVERVIEW_SECTIONS = ['Trending', 'Popular', 'Top rated'];
+const OVERVIEW_SECTIONS = ['Trending', 'Popular', 'Top rated', 'On the air'];
 
 interface Props {
   variant?: 'overview' | 'search';
@@ -34,23 +34,30 @@ export function DiscoverPageSkeleton({ variant = 'overview' }: Props) {
           ))}
         </div>
       ) : (
-        OVERVIEW_SECTIONS.map((section) => (
-          <section key={section} className="discover-section" aria-hidden="true">
-            <div className="discover-section-heading">
-              <div className="skeleton-block discover-skeleton-section-title" />
-              <div className="skeleton-block discover-skeleton-link" />
-            </div>
-            <div className="discover-rail discover-rail-skeleton">
-              {Array.from({ length: RAIL_ITEMS }, (_, index) => (
-                <div className="discover-skeleton" key={index}>
-                  <span />
-                  <i />
-                  <i />
-                </div>
-              ))}
-            </div>
-          </section>
-        ))
+        <>
+          <div className="discover-spotlight discover-spotlight-skeleton" aria-hidden="true">
+            <span />
+            <i />
+            <i />
+          </div>
+          {OVERVIEW_SECTIONS.map((section) => (
+            <section key={section} className="discover-section" aria-hidden="true">
+              <div className="discover-section-heading">
+                <div className="skeleton-block discover-skeleton-section-title" />
+                <div className="skeleton-block discover-skeleton-link" />
+              </div>
+              <div className="discover-rail discover-rail-skeleton">
+                {Array.from({ length: RAIL_ITEMS }, (_, index) => (
+                  <div className="discover-skeleton" key={index}>
+                    <span />
+                    <i />
+                    <i />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </>
       )}
     </main>
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { findMovie } from '@/lib/movie';
 /* discover fetch logic lives in useDiscovery */
 import { DiscoverCard } from './DiscoverCard';
+import { DiscoverHome } from './DiscoverHome';
 import { RandomizerDialog } from './RandomizerDialog';
 import { useRandomizer } from './useRandomizer';
 import { DISCOVER_SECTIONS, useDiscovery } from './useDiscovery';
@@ -16,6 +17,8 @@ interface Props {
   onSearchFocus?(): void;
   onAdd(movie: TmdbMovie, status: MovieStatus): boolean;
   onOpen(movie: TmdbMovie): void;
+  onOpenSaved(movie: Movie): void;
+  onViewWatching(): void;
   hidden?: boolean;
 }
 
@@ -27,11 +30,14 @@ export function DiscoverPage({
   onSearchFocus,
   onAdd,
   onOpen,
+  onOpenSaved,
+  onViewWatching,
   hidden = false,
 }: Props) {
   const [actionError, setActionError] = useState('');
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const randomizer = useRandomizer(collection);
+  const normalizedQuery = query.trim();
   const {
     debouncedQuery,
     searchResults,
@@ -46,6 +52,7 @@ export function DiscoverPage({
     closeSection,
     loadMore,
   } = useDiscovery(query, !hidden);
+  const queryPending = normalizedQuery.length >= 2 && normalizedQuery !== debouncedQuery;
 
   useEffect(() => {
     if (hidden || !selectedSection || !hasMore || loading || loadingMore || error) return;
@@ -92,6 +99,17 @@ export function DiscoverPage({
     onOpen(movie);
   }
 
+  const homeSections = DISCOVER_SECTIONS.map(({ id, title }) => {
+    const movies = feeds[id] || [];
+    return {
+      id,
+      title,
+      movies: id === 'trending' && feeds.trending?.[0]
+        ? movies.filter((movie) => movie.id !== feeds.trending?.[0].id).slice(0, 12)
+        : movies.slice(0, 12),
+    };
+  });
+
   return (
     <main className="app discover-page" hidden={hidden}>
       <header className={`discover-header${selectedSection ? ' has-section' : ''}`}>
@@ -99,7 +117,7 @@ export function DiscoverPage({
           {selectedSection ? DISCOVER_SECTIONS.find((section) => section.id === selectedSection)?.title : 'Discover'}
         </h1>
         <div className="discover-header-actions">
-          {!selectedSection && !debouncedQuery && (
+          {!selectedSection && !normalizedQuery && (
             <button className="discover-random-button" type="button" onClick={randomizer.openDialog}>
               Surprise me
             </button>
@@ -141,6 +159,17 @@ export function DiscoverPage({
           placeholder="Search anime…"
         />
       </div>
+      {!query.trim() && !selectedSection && (
+        <DiscoverHome
+          collection={collection}
+          spotlight={feeds.trending?.[0]}
+          loading={loading && !feeds.trending?.length}
+          onOpen={handleOpenMovie}
+          onAdd={handleAdd}
+          onOpenSaved={onOpenSaved}
+          onViewWatching={onViewWatching}
+        />
+      )}
       {actionError && (
         <p className="discover-inline-error" role="alert">
           {actionError}
@@ -154,16 +183,16 @@ export function DiscoverPage({
           </button>
         </div>
       )}
-      {debouncedQuery.length === 1 ? (
+      {normalizedQuery.length === 1 ? (
         <div className="discover-message discover-empty">
           <h2>Keep typing</h2>
           <p>Enter at least 2 characters to search.</p>
         </div>
-      ) : loading && !searchResults.length ? (
+      ) : queryPending || (loading && debouncedQuery && !searchResults.length) ? (
         <div
           className="discover-grid"
           role="status"
-          aria-label={debouncedQuery ? 'Searching anime' : 'Loading anime'}
+          aria-label="Searching anime"
         >
           {Array.from({ length: 8 }, (_, index) => (
             <div className="discover-skeleton" key={index}>
@@ -173,7 +202,7 @@ export function DiscoverPage({
             </div>
           ))}
         </div>
-      ) : debouncedQuery ? (
+      ) : normalizedQuery ? (
         <>
           {searchResults.length ? (
             <>
@@ -209,24 +238,38 @@ export function DiscoverPage({
         </>
       ) : selectedSection ? (
         <>
-          <section
-            className="discover-all-grid"
-            aria-label={`${DISCOVER_SECTIONS.find((section) => section.id === selectedSection)?.title} series`}
-          >
-            {(feeds[selectedSection] || []).map((movie) => (
-              <DiscoverCard
-                key={movie.id}
-                movie={movie}
-                saved={findMovie(collection, {
-                  tmdbId: movie.id,
-                  title: movie.title,
-                  year: movie.release_date?.slice(0, 4),
-                })}
-                onOpen={handleOpenMovie}
-                onAdd={handleAdd}
-              />
-            ))}
-          </section>
+          {loading && !feeds[selectedSection]?.length ? (
+            <div className="discover-all-grid" role="status" aria-label="Loading anime">
+              {Array.from({ length: 8 }, (_, index) => (
+                <div className="discover-skeleton" key={index}>
+                  <span />
+                  <i />
+                  <i />
+                </div>
+              ))}
+            </div>
+          ) : !feeds[selectedSection]?.length ? (
+            <p className="discover-feed-empty">No anime series are available in this section right now.</p>
+          ) : (
+            <section
+              className="discover-all-grid"
+              aria-label={`${DISCOVER_SECTIONS.find((section) => section.id === selectedSection)?.title} series`}
+            >
+              {(feeds[selectedSection] || []).map((movie) => (
+                <DiscoverCard
+                  key={movie.id}
+                  movie={movie}
+                  saved={findMovie(collection, {
+                    tmdbId: movie.id,
+                    title: movie.title,
+                    year: movie.release_date?.slice(0, 4),
+                  })}
+                  onOpen={handleOpenMovie}
+                  onAdd={handleAdd}
+                />
+              ))}
+            </section>
+          )}
           {!error && hasMore && <div ref={loadMoreRef} className="discover-load-sentinel" aria-hidden="true" />}
           {loadingMore && (
             <p className="discover-loading-more" role="status" aria-live="polite">
@@ -234,9 +277,9 @@ export function DiscoverPage({
             </p>
           )}
         </>
-      ) : (
+      ) : !normalizedQuery ? (
         <div className="discover-sections">
-          {DISCOVER_SECTIONS.map(({ id, title }) => (
+          {homeSections.map(({ id, title, movies }) => (
             <section className="discover-section" key={id} aria-labelledby={`discover-${id}`}>
               <div className="discover-section-heading">
                 <h2 id={`discover-${id}`}>{title}</h2>
@@ -244,9 +287,9 @@ export function DiscoverPage({
                   View all <span aria-hidden="true">→</span>
                 </button>
               </div>
-              {feeds[id]?.length ? (
+              {movies.length ? (
                 <div className="discover-rail">
-                  {feeds[id].slice(0, 12).map((movie) => (
+                  {movies.map((movie) => (
                     <DiscoverCard
                       key={movie.id}
                       movie={movie}
@@ -260,7 +303,7 @@ export function DiscoverPage({
                     />
                   ))}
                 </div>
-              ) : (
+              ) : loading ? (
                 <div className="discover-rail discover-rail-skeleton" aria-label={`Loading ${title}`} role="status">
                   {Array.from({ length: 5 }, (_, index) => (
                     <div className="discover-skeleton" key={index}>
@@ -270,11 +313,13 @@ export function DiscoverPage({
                     </div>
                   ))}
                 </div>
+              ) : (
+                <p className="discover-feed-empty">No anime series are available in this section right now.</p>
               )}
             </section>
           ))}
         </div>
-      )}
+      ) : null}
     </main>
   );
 }

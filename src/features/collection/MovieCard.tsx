@@ -4,14 +4,14 @@ import { formatReleaseLabel } from '@/lib/dates';
 import { tmdbPoster } from '@/services/tmdb';
 
 const PALETTES = [
-  'linear-gradient(145deg,#486579,#172a35 65%,#10151c)',
-  'linear-gradient(145deg,#b17b55,#583d3a 58%,#18191f)',
-  'linear-gradient(145deg,#73796b,#3c514b 54%,#171f22)',
-  'linear-gradient(145deg,#8d5260,#48323f 58%,#1a1820)',
-  'linear-gradient(145deg,#857c54,#514a35 58%,#1b1b19)',
-  'linear-gradient(145deg,#52728c,#39425e 58%,#171a24)',
-  'linear-gradient(145deg,#9b694e,#65423d 55%,#211a1d)',
-  'linear-gradient(145deg,#556d61,#31413b 58%,#151d1c)',
+  'linear-gradient(145deg,#46736e,#25413f 65%,#142226)',
+  'linear-gradient(145deg,#a16c50,#60463c 58%,#211e1c)',
+  'linear-gradient(145deg,#77816b,#435448 54%,#182320)',
+  'linear-gradient(145deg,#995c5b,#543b3b 58%,#211a1d)',
+  'linear-gradient(145deg,#9a8151,#5d5138 58%,#201f1b)',
+  'linear-gradient(145deg,#547b80,#344e53 58%,#172226)',
+  'linear-gradient(145deg,#ad7353,#68463b 55%,#211a1d)',
+  'linear-gradient(145deg,#5d7967,#374b40 58%,#151f1b)',
 ];
 
 function releaseLabel(value?: string) {

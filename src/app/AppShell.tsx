@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { SearchField } from '@/components/ui/SearchField';
+import { AppNavigation } from './AppNavigation';
 import type { AppTab } from './useAppNavigation';
 
 interface Props {
@@ -45,8 +46,10 @@ export function AppShell({
     <>
       <header className="desktop-appbar">
         <a className="desktop-brand" href="./" aria-label="AniFrame">
-          AniFrame<span>.</span>
+          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+          AniFrame
         </a>
+        <AppNavigation activeTab={activeTab} onSwitchTab={onSwitchTab} className="desktop-nav" />
         <div className="desktop-appbar-actions">
           <button className="desktop-settings" type="button" aria-label="Agenda" title="Agenda" onClick={onOpenAgenda}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -102,7 +105,8 @@ export function AppShell({
         ) : (
           <>
             <a className="mobile-brand" href="./" aria-label="AniFrame — anime collection">
-              AniFrame<span aria-hidden="true">.</span>
+              <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+              AniFrame
             </a>
             <div className="mobile-appbar-actions">
               <button
@@ -185,65 +189,7 @@ export function AppShell({
             </svg>
           </button>
         </div>
-        <nav className="mobile-bottom-tabs" aria-label="Main navigation">
-          <button
-            type="button"
-            className={activeTab === 'discover' ? 'active' : ''}
-            aria-label="Discover"
-            aria-current={activeTab === 'discover' ? 'page' : undefined}
-            onClick={() => onSwitchTab('discover')}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="m15.8 8.2-2.5 5.1-5.1 2.5 2.5-5.1 5.1-2.5Z" />
-            </svg>
-            <span className="tab-label">Discover</span>
-          </button>
-          <button type="button" className={activeTab === 'watching' ? 'active' : ''} aria-label="Watching" aria-current={activeTab === 'watching' ? 'page' : undefined} onClick={() => onSwitchTab('watching')}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="7" cy="5" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="7" cy="19" r="1"/></svg>
-            <span className="tab-label">Watching</span>
-          </button>
-          <button
-            type="button"
-            className={activeTab === 'plan' ? 'active' : ''}
-            aria-label="Plan to watch"
-            aria-current={activeTab === 'plan' ? 'page' : undefined}
-            onClick={() => onSwitchTab('plan')}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z" />
-            </svg>
-            <span className="tab-label">Plan</span>
-          </button>
-          <button
-            type="button"
-            className={activeTab === 'completed' ? 'active' : ''}
-            aria-label="Completed"
-            aria-current={activeTab === 'completed' ? 'page' : undefined}
-            onClick={() => onSwitchTab('completed')}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
-              <circle cx="12" cy="12" r="2.5" />
-            </svg>
-            <span className="tab-label">Completed</span>
-          </button>
-          <button
-            type="button"
-            className={activeTab === 'insights' ? 'active' : ''}
-            aria-label="Insights"
-            aria-current={activeTab === 'insights' ? 'page' : undefined}
-            onClick={() => onSwitchTab('insights')}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 19h16" />
-              <rect x="6" y="11" width="3" height="6" rx="1" />
-              <rect x="11" y="8" width="3" height="9" rx="1" />
-              <rect x="16" y="5" width="3" height="12" rx="1" />
-            </svg>
-            <span className="tab-label">Insights</span>
-          </button>
-        </nav>
+        <AppNavigation activeTab={activeTab} onSwitchTab={onSwitchTab} className="mobile-bottom-tabs" />
       </div>
       <footer className="tmdb-credit">This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
     </>

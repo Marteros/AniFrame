@@ -33,6 +33,7 @@ export interface TmdbMovie {
   original_language?: string;
   release_date?: string;
   poster_path?: string | null;
+  backdrop_path?: string | null;
   overview?: string;
   vote_average?: number;
   genre_ids?: number[];
@@ -45,7 +46,6 @@ export interface TmdbMovieDetails extends TmdbMovie {
   runtime?: number | null;
   genres?: Array<{ id: number; name: string }>;
   vote_average?: number;
-  backdrop_path?: string | null;
   videos?: { results?: TmdbVideo[] };
   next_episode_to_air?: { air_date?: string } | null;
   next_air_date?: string;

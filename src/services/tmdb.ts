@@ -252,3 +252,7 @@ export async function getActorMovieCredits(id: number, signal: AbortSignal): Pro
 export function tmdbPoster(path: string | null | undefined, size = 'w342'): string | undefined {
   return path ? `${IMAGE_ROOT}/${size}${path}` : undefined;
 }
+
+export function tmdbBackdrop(path: string | null | undefined, size = 'w1280'): string | undefined {
+  return path ? `${IMAGE_ROOT}/${size}${path}` : undefined;
+}

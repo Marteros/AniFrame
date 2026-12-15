@@ -244,6 +244,8 @@ export default function App() {
             onSearchFocus={prefetchDiscover}
             onAdd={(movie, status) => Boolean(saveDiscoveredMovie(movie, status))}
             onOpen={openDiscoveredDetails}
+            onOpenSaved={openMovie}
+            onViewWatching={() => switchTab('watching')}
           />
         </Suspense>
       )}

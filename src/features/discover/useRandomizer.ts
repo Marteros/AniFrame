@@ -52,38 +52,36 @@ export function useRandomizer(collection: Movie[]) {
         ...(genre === 'all' ? {} : { genreId: genre }),
         ...(rating === 'all' ? {} : { minRating: rating }),
       };
+      const isInCollection = (candidate: TmdbMovie) =>
+        Boolean(
+          findMovie(collection, {
+            tmdbId: candidate.id,
+            title: candidate.title,
+            year: candidate.release_date?.slice(0, 4),
+          }),
+        );
       const avoidIds = new Set(recentIds);
       let picked = await getRandomDiscoveryMovie(
         criteria,
-        (candidate) =>
-          Boolean(
-            findMovie(collection, {
-              tmdbId: candidate.id,
-              title: candidate.title,
-              year: candidate.release_date?.slice(0, 4),
-            }),
-          ),
+        isInCollection,
         new AbortController().signal,
         avoidIds,
       );
       if (!picked && avoidIds.size) {
         picked = await getRandomDiscoveryMovie(
           criteria,
-          (candidate) =>
-            Boolean(
-              findMovie(collection, {
-                tmdbId: candidate.id,
-                title: candidate.title,
-                year: candidate.release_date?.slice(0, 4),
-              }),
-            ),
+          isInCollection,
           new AbortController().signal,
           new Set(),
         );
       }
+      if (!picked) {
+        picked = await getRandomDiscoveryMovie(criteria, () => false, new AbortController().signal);
+        if (picked && isInCollection(picked)) setError('No new match found; showing a series already in your collection.');
+      }
       setMovie(picked);
       if (picked) setRecentIds((current) => [picked.id, ...current.filter((id) => id !== picked.id)].slice(0, 20));
-      else setError('No anime series found with these filters that is not already in your collection. Try broader filters.');
+      else setError('No anime series found with these filters. Try broader filters.');
     } catch (reason) {
       setMovie(null);
       setError(reason instanceof Error ? reason.message : 'Could not fetch a random anime series.');

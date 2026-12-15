@@ -81,7 +81,7 @@ export function useDiscovery(query: string, enabled = true) {
         .then((results) => {
           if (controller.signal.aborted) return;
           setFeeds((current) => ({ ...current, [selectedSection]: results }));
-          setHasMore(selectedSection !== 'trending' && results.length >= 20);
+          setHasMore(results.length >= 20);
         })
         .catch((reason: unknown) => {
           if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Could not load movies.');
@@ -132,7 +132,7 @@ export function useDiscovery(query: string, enabled = true) {
         return { ...current, [selectedSection]: [...existing, ...appended] };
       });
       setPage(nextPage);
-      setHasMore(selectedSection !== 'trending' && results.length >= 20);
+      setHasMore(results.length >= 20);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not load more movies.');
     } finally {

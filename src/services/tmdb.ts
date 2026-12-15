@@ -81,64 +81,12 @@ export async function searchMovies(query: string, signal: AbortSignal): Promise<
 
 export type DiscoveryCategory = 'trending' | 'top_rated' | 'on_the_air';
 
-async function getTrendingAnime(window: 'day' | 'week', signal: AbortSignal): Promise<TmdbMovie[]> {
-  const url = new URL(`${API_ROOT}/trending/tv/${window}`);
-  url.searchParams.set('language', 'en-US');
-  const payload = await requestJson<{ results?: TvResult[] }>(
-    url,
-    signal,
-    'Discover is unavailable without an internet connection.',
-    'Anime recommendations are temporarily unavailable.',
-  );
-  return animeOnly((payload.results || []).map(normalizeShow));
-}
-
 export async function getDiscoveryMovies(
   category: DiscoveryCategory,
   signal: AbortSignal,
   genreId?: number,
   page = 1,
 ): Promise<TmdbMovie[]> {
-  if (category === 'trending' && genreId === undefined) {
-    const [weekly, daily] = await Promise.all([
-      getTrendingAnime('week', signal),
-      getTrendingAnime('day', signal),
-    ]);
-    const results = [...weekly];
-    const seen = new Set(results.map((show) => show.id));
-    for (const show of daily) {
-      if (!seen.has(show.id)) {
-        results.push(show);
-        seen.add(show.id);
-      }
-    }
-
-    // TMDB's trending charts are global and cannot be filtered by anime. Fill a
-    // short chart with anime popularity results, keeping actual trends first.
-    if (results.length < 12) {
-      const fallbackUrl = new URL(`${API_ROOT}/discover/tv`);
-      fallbackUrl.searchParams.set('with_genres', '16');
-      fallbackUrl.searchParams.set('with_original_language', 'ja');
-      fallbackUrl.searchParams.set('sort_by', 'popularity.desc');
-      fallbackUrl.searchParams.set('language', 'en-US');
-      fallbackUrl.searchParams.set('page', '1');
-      const fallback = await requestJson<{ results?: TvResult[] }>(
-        fallbackUrl,
-        signal,
-        'Discover is unavailable without an internet connection.',
-        'Anime recommendations are temporarily unavailable.',
-      );
-      for (const show of animeOnly((fallback.results || []).map(normalizeShow))) {
-        if (results.length >= 12) break;
-        if (!seen.has(show.id)) {
-          results.push(show);
-          seen.add(show.id);
-        }
-      }
-    }
-    return results;
-  }
-
   let url: URL;
   if (genreId !== undefined) {
     url = new URL(`${API_ROOT}/discover/tv`);
@@ -148,7 +96,10 @@ export async function getDiscoveryMovies(
     if (category === 'top_rated') url.searchParams.set('vote_count.gte', '200');
     url.searchParams.set('include_adult', 'false');
   } else if (category === 'trending') {
-    url = new URL(`${API_ROOT}/trending/tv/week`);
+    url = new URL(`${API_ROOT}/discover/tv`);
+    url.searchParams.set('with_genres', '16');
+    url.searchParams.set('with_original_language', 'ja');
+    url.searchParams.set('sort_by', 'popularity.desc');
   } else {
     url = new URL(`${API_ROOT}/discover/tv`);
     url.searchParams.set('with_genres', '16');
@@ -167,7 +118,7 @@ export async function getDiscoveryMovies(
     }
   }
   url.searchParams.set('language', 'en-US');
-  if (category !== 'trending') url.searchParams.set('page', String(page));
+  url.searchParams.set('page', String(page));
 
   const payload = await requestJson<{ results?: TvResult[] }>(
     url,

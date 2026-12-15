@@ -1299,7 +1299,7 @@ html.modal-open body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
   margin-bottom: 12px;
 }
 .episode-tracker-heading h2 {
@@ -1322,6 +1322,22 @@ html.modal-open body {
   background: #102a36;
   color: var(--cinema-ink);
   font: inherit;
+}
+.episode-collapse-button {
+  min-height: 38px;
+  flex: none;
+  padding: 0 10px;
+  border: 1px solid #ffffff38;
+  border-radius: 5px;
+  background: #102a36;
+  color: var(--cinema-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.episode-collapse-button:hover,
+.episode-load-more:hover {
+  background: #173a49;
 }
 .episode-list {
   display: flex;
@@ -1683,6 +1699,26 @@ html.modal-open body {
 }
 
 @media (max-width: 650px) {
+  .episode-tracker {
+    padding: 14px 12px;
+  }
+  .episode-tracker-heading {
+    gap: 8px;
+  }
+  .episode-tracker-heading h2 {
+    font-size: 15px;
+  }
+  .episode-season-picker select {
+    max-width: 112px;
+    min-height: 44px;
+    padding-inline: 8px 24px;
+    font-size: 12px;
+  }
+  .episode-collapse-button {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
   .collection {
     padding-top: 18px;
   }

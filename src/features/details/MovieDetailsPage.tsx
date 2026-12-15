@@ -17,10 +17,19 @@ interface Props {
   discoveryPreview?: boolean;
   onSetStatus(status: MovieStatus): boolean;
   onSetRating(rating?: MovieRating): void;
-  onToggleEpisode(season: number, episode: number, watched: boolean, includePrevious: boolean): boolean;
+  onToggleEpisode(
+    season: number,
+    episode: number,
+    watched: boolean,
+    includePrevious: boolean,
+    seasonEpisodeCounts: Record<string, number>,
+  ): boolean;
   onRemove(): boolean;
   onEdit?(movie: Movie): void;
-  onEnrich?(id: string, patch: Partial<Pick<Movie, 'runtime' | 'genres' | 'posterPath' | 'releaseDate' | 'nextAirDate'>>): void;
+  onEnrich?(
+    id: string,
+    patch: Partial<Pick<Movie, 'runtime' | 'genres' | 'posterPath' | 'releaseDate' | 'nextAirDate'>>,
+  ): void;
   historyActor?: TmdbCastMember;
   onSelectActor(actor?: TmdbCastMember): void;
   onOpenMovie(movie: TmdbMovie): void;
@@ -277,9 +286,28 @@ export function MovieDetailsPage({
               </div>
             </div>
             <div className="details-controls">
-              {!discoveryPreview && <p className="details-watched">Status: {movie.status === 'plan' ? 'Plan to watch' : movie.status === 'on_hold' ? 'On hold' : movie.status === 'completed' ? 'Completed' : movie.status === 'dropped' ? 'Dropped' : 'Watching'}</p>}
-              {!discoveryPreview && movie.status === 'watching' && (movie.season || movie.episode) && <p className="details-watched">Progress: Season {movie.season || '—'}, episode {movie.episode || '—'}</p>}
-              {movie.status === 'completed' && watchedLabel && <p className="details-watched">Completed on {watchedLabel}</p>}
+              {!discoveryPreview && (
+                <p className="details-watched">
+                  Status:{' '}
+                  {movie.status === 'plan'
+                    ? 'Plan to watch'
+                    : movie.status === 'on_hold'
+                      ? 'On hold'
+                      : movie.status === 'completed'
+                        ? 'Completed'
+                        : movie.status === 'dropped'
+                          ? 'Dropped'
+                          : 'Watching'}
+                </p>
+              )}
+              {!discoveryPreview && movie.status === 'watching' && (movie.season || movie.episode) && (
+                <p className="details-watched">
+                  Progress: Season {movie.season || '—'}, episode {movie.episode || '—'}
+                </p>
+              )}
+              {movie.status === 'completed' && watchedLabel && (
+                <p className="details-watched">Completed on {watchedLabel}</p>
+              )}
               <div className="details-status-actions" role="group" aria-label="Series actions">
                 <button
                   type="button"
@@ -295,7 +323,9 @@ export function MovieDetailsPage({
                   type="button"
                   className={`details-status-button seen${!discoveryPreview && movie.status === 'completed' ? ' active' : ''}`}
                   aria-pressed={!discoveryPreview && movie.status === 'completed'}
-                  title={!discoveryPreview && movie.status === 'completed' ? 'Remove from collection' : 'Mark completed'}
+                  title={
+                    !discoveryPreview && movie.status === 'completed' ? 'Remove from collection' : 'Mark completed'
+                  }
                   onClick={() => toggleStatus('completed')}
                 >
                   {!discoveryPreview && movie.status === 'completed' ? checkIcon : plusIcon}
@@ -305,9 +335,7 @@ export function MovieDetailsPage({
                   type="button"
                   className={`details-status-button watchlist${!discoveryPreview && movie.status === 'plan' ? ' active' : ''}`}
                   aria-pressed={!discoveryPreview && movie.status === 'plan'}
-                  title={
-                    !discoveryPreview && movie.status === 'plan' ? 'Remove from collection' : 'Plan to watch'
-                  }
+                  title={!discoveryPreview && movie.status === 'plan' ? 'Remove from collection' : 'Plan to watch'}
                   onClick={() => toggleStatus('plan')}
                 >
                   {!discoveryPreview && movie.status === 'plan' ? checkIcon : plusIcon}
@@ -359,8 +387,8 @@ export function MovieDetailsPage({
                 <EpisodeTracker
                   movie={movie}
                   seasons={details.seasons}
-                  onToggleEpisode={(season, episode, watched, includePrevious) => {
-                    if (!onToggleEpisode(season, episode, watched, includePrevious)) {
+                  onToggleEpisode={(season, episode, watched, includePrevious, seasonEpisodeCounts) => {
+                    if (!onToggleEpisode(season, episode, watched, includePrevious, seasonEpisodeCounts)) {
                       setStatusMessage('Could not save episode progress. Check the available storage on this device.');
                     }
                   }}

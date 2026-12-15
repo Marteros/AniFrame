@@ -18,6 +18,14 @@ describe('updateWatchedEpisodes', () => {
     });
   });
 
+  it('marks every episode in earlier seasons when requested', () => {
+    expect(updateWatchedEpisodes({ '1': [1] }, 2, 3, true, true, { '1': 2, '2': 12, '3': 10 })).toEqual({
+      watchedEpisodes: { '1': [1, 2], '2': [1, 2, 3] },
+      lastSeason: 2,
+      lastWatched: 3,
+    });
+  });
+
   it('removes an episode and preserves progress in other seasons', () => {
     expect(updateWatchedEpisodes({ '1': [1, 2], '2': [1] }, 1, 2, false, false)).toEqual({
       watchedEpisodes: { '1': [1], '2': [1] },

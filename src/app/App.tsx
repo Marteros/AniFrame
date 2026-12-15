@@ -31,7 +31,13 @@ export default function App() {
   const collection = useCollection();
   const { movies, storageError } = collection;
   const nav = useAppNavigation();
-  const collectionStatus: MovieStatus = nav.activeTab === 'plan' || nav.activeTab === 'watching' || nav.activeTab === 'on_hold' || nav.activeTab === 'dropped' ? nav.activeTab : 'completed';
+  const collectionStatus: MovieStatus =
+    nav.activeTab === 'plan' ||
+    nav.activeTab === 'watching' ||
+    nav.activeTab === 'on_hold' ||
+    nav.activeTab === 'dropped'
+      ? nav.activeTab
+      : 'completed';
   const [searchQuery, setSearchQuery] = useState('');
   const searchOriginTab = useRef<AppTab | null>(null);
   /** Bumped on search-driven page switches so the destination search field keeps focus. */
@@ -202,7 +208,7 @@ export default function App() {
       storageError={storageError}
       shareNotice={shareNotice}
     >
-      {(nav.activeTab !== 'discover' && nav.activeTab !== 'insights') && (
+      {nav.activeTab !== 'discover' && nav.activeTab !== 'insights' && (
         <CollectionPage
           status={collectionStatus}
           onStatusChange={(status) => nav.switchTab(status)}
@@ -258,7 +264,9 @@ export default function App() {
           discoveryPreview={Boolean(selectedDiscoveryMovie)}
           onSetStatus={(status) => setMovieStatusFromDetails(selectedMovie, status)}
           onSetRating={(rating) => setMovieRatingFromDetails(selectedMovie, rating)}
-          onToggleEpisode={(season, episode, watched, includePrevious) => toggleWatchedEpisode(selectedMovie, season, episode, watched, includePrevious)}
+          onToggleEpisode={(season, episode, watched, includePrevious, seasonEpisodeCounts) =>
+            toggleWatchedEpisode(selectedMovie, season, episode, watched, includePrevious, seasonEpisodeCounts)
+          }
           onRemove={() => removeMovieFromDetails(selectedMovie.id)}
           onEdit={selectedDiscoveryMovie ? undefined : movieDialog.openDialog}
           onClose={closeDetails}

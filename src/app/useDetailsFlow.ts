@@ -15,7 +15,10 @@ interface CollectionApi {
   addMovie(movie: Movie): boolean;
   updateMovie(id: string, movie: Movie): boolean;
   removeMovie(id: string): boolean;
-  enrichMovie(id: string, patch: Partial<Pick<Movie, 'runtime' | 'genres' | 'posterPath' | 'releaseDate' | 'nextAirDate'>>): void;
+  enrichMovie(
+    id: string,
+    patch: Partial<Pick<Movie, 'runtime' | 'genres' | 'posterPath' | 'releaseDate' | 'nextAirDate'>>,
+  ): void;
 }
 
 type DetailsPayload = { movieId?: string; discovery?: TmdbMovie; actor?: TmdbCastMember; depth?: number };
@@ -161,7 +164,7 @@ export function useDetailsFlow(collection: CollectionApi) {
         const updated: Movie = {
           ...existing,
           status,
-          watchedAt: status === 'completed' ? existing.watchedAt ?? Date.now() : undefined,
+          watchedAt: status === 'completed' ? (existing.watchedAt ?? Date.now()) : undefined,
           rating: status === 'completed' ? existing.rating : undefined,
         };
         return collection.updateMovie(existing.id, updated) ? updated : undefined;
@@ -210,8 +213,22 @@ export function useDetailsFlow(collection: CollectionApi) {
     if (collection.updateMovie(movie.id, nextMovie)) setSelectedMovie(nextMovie);
   }
 
-  function toggleWatchedEpisode(movie: Movie, season: number, episode: number, watched: boolean, includePrevious: boolean) {
-    const progress = updateWatchedEpisodes(movie.watchedEpisodes, season, episode, watched, includePrevious);
+  function toggleWatchedEpisode(
+    movie: Movie,
+    season: number,
+    episode: number,
+    watched: boolean,
+    includePrevious: boolean,
+    seasonEpisodeCounts: Record<string, number>,
+  ) {
+    const progress = updateWatchedEpisodes(
+      movie.watchedEpisodes,
+      season,
+      episode,
+      watched,
+      includePrevious,
+      seasonEpisodeCounts,
+    );
     const nextMovie: Movie = {
       ...movie,
       status: 'watching',

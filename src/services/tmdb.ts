@@ -89,10 +89,7 @@ export async function getDiscoveryMovies(
     if (category === 'top_rated') url.searchParams.set('vote_count.gte', '200');
     url.searchParams.set('include_adult', 'false');
   } else if (category === 'trending') {
-    url = new URL(`${API_ROOT}/discover/tv`);
-    url.searchParams.set('with_genres', '16');
-    url.searchParams.set('with_original_language', 'ja');
-    url.searchParams.set('sort_by', 'popularity.desc');
+    url = new URL(`${API_ROOT}/trending/tv/week`);
   } else {
     url = new URL(`${API_ROOT}/discover/tv`);
     url.searchParams.set('with_genres', '16');
@@ -102,7 +99,7 @@ export async function getDiscoveryMovies(
     if (category === 'on_the_air') url.searchParams.set('first_air_date.gte', new Date().toISOString().slice(0, 10));
   }
   url.searchParams.set('language', 'en-US');
-  url.searchParams.set('page', String(page));
+  if (category !== 'trending') url.searchParams.set('page', String(page));
 
   const payload = await requestJson<{ results?: TvResult[] }>(
     url,

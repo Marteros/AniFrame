@@ -151,8 +151,8 @@ export async function getRandomDiscoveryMovie(
   base.searchParams.set('with_original_language', 'ja');
   base.searchParams.set('include_adult', 'false');
   base.searchParams.set('language', 'en-US');
-  base.searchParams.set('sort_by', 'vote_average.desc');
-  base.searchParams.set('vote_count.gte', String(criteria.minRating ? 100 : 50));
+  base.searchParams.set('sort_by', criteria.minRating ? 'vote_average.desc' : 'popularity.desc');
+  if (criteria.minRating) base.searchParams.set('vote_count.gte', '100');
   if (criteria.genreId) base.searchParams.set('with_genres', criteria.genreId === 16 ? '16' : `16,${criteria.genreId}`);
   if (criteria.minRating) base.searchParams.set('vote_average.gte', String(criteria.minRating));
   if (criteria.fromYear) base.searchParams.set('first_air_date.gte', `${criteria.fromYear}-01-01`);

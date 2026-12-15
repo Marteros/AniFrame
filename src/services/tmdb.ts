@@ -96,7 +96,10 @@ export async function getDiscoveryMovies(
     if (category === 'top_rated') url.searchParams.set('vote_count.gte', '200');
     url.searchParams.set('include_adult', 'false');
   } else if (category === 'trending') {
-    url = new URL(`${API_ROOT}/trending/tv/week`);
+    url = new URL(`${API_ROOT}/discover/tv`);
+    url.searchParams.set('with_genres', '16');
+    url.searchParams.set('with_original_language', 'ja');
+    url.searchParams.set('sort_by', 'popularity.desc');
   } else {
     url = new URL(`${API_ROOT}/discover/tv`);
     url.searchParams.set('with_genres', '16');
@@ -115,40 +118,15 @@ export async function getDiscoveryMovies(
     }
   }
   url.searchParams.set('language', 'en-US');
-  if (category !== 'trending') url.searchParams.set('page', String(page));
+  url.searchParams.set('page', String(page));
 
-  let animeResults: TmdbMovie[] = [];
-  try {
-    const payload = await requestJson<{ results?: TvResult[] }>(
-      url,
-      signal,
-      'Discover is unavailable without an internet connection.',
-      'Anime recommendations are temporarily unavailable.',
-    );
-    animeResults = animeOnly((payload.results || []).map(normalizeShow));
-  } catch (error) {
-    if (category !== 'trending' || (error instanceof DOMException && error.name === 'AbortError')) throw error;
-  }
-
-  // TMDB's trending TV feed is global and cannot be filtered by genre or language.
-  // Some weeks its first page has no Japanese animation, so keep the section useful.
-  if (category === 'trending' && animeResults.length === 0) {
-    const fallbackUrl = new URL(`${API_ROOT}/discover/tv`);
-    fallbackUrl.searchParams.set('with_genres', '16');
-    fallbackUrl.searchParams.set('with_original_language', 'ja');
-    fallbackUrl.searchParams.set('sort_by', 'popularity.desc');
-    fallbackUrl.searchParams.set('language', 'en-US');
-    fallbackUrl.searchParams.set('page', '1');
-    const fallback = await requestJson<{ results?: TvResult[] }>(
-      fallbackUrl,
-      signal,
-      'Discover is unavailable without an internet connection.',
-      'Anime recommendations are temporarily unavailable.',
-    );
-    return animeOnly((fallback.results || []).map(normalizeShow));
-  }
-
-  return animeResults;
+  const payload = await requestJson<{ results?: TvResult[] }>(
+    url,
+    signal,
+    'Discover is unavailable without an internet connection.',
+    'Anime recommendations are temporarily unavailable.',
+  );
+  return animeOnly((payload.results || []).map(normalizeShow));
 }
 
 export interface RandomMovieCriteria {

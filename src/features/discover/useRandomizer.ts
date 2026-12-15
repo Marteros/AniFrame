@@ -36,6 +36,7 @@ export function useRandomizer(collection: Movie[]) {
     if (open) return;
     setOpen(true);
     overlay.open(true);
+    void pick();
   }
 
   function closeDialog() {

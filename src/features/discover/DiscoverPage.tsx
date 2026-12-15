@@ -267,7 +267,7 @@ export function DiscoverPage({
           ) : !feeds[selectedSection]?.length ? (
             <p className="discover-feed-empty">
               {selectedSection === 'trending'
-                ? 'No anime are trending this week. Check Popular for more series.'
+                ? 'No anime are trending this week. Check Top rated or On the air for more series.'
                 : 'No anime series are available in this section right now.'}
             </p>
           ) : (
@@ -336,7 +336,7 @@ export function DiscoverPage({
               ) : (
                 <p className="discover-feed-empty">
                   {id === 'trending'
-                    ? 'No anime are trending this week. Check Popular for more series.'
+                    ? 'No anime are trending this week. Check Top rated or On the air for more series.'
                     : 'No anime series are available in this section right now.'}
                 </p>
               )}

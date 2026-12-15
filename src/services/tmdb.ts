@@ -79,7 +79,7 @@ export async function searchMovies(query: string, signal: AbortSignal): Promise<
   return animeOnly((payload.results || []).map(normalizeShow));
 }
 
-export type DiscoveryCategory = 'trending' | 'popular' | 'top_rated' | 'on_the_air';
+export type DiscoveryCategory = 'trending' | 'top_rated' | 'on_the_air';
 
 export async function getDiscoveryMovies(
   category: DiscoveryCategory,

@@ -1,6 +1,6 @@
 const RAIL_ITEMS = 6;
 const SEARCH_ITEMS = 10;
-const OVERVIEW_SECTIONS = ['Trending', 'Popular', 'Top rated', 'On the air'];
+const OVERVIEW_SECTIONS = ['Trending', 'Top rated', 'On the air'];
 
 interface Props {
   variant?: 'overview' | 'search';

@@ -5,7 +5,6 @@ import type { TmdbMovie } from '@/types';
 
 export const DISCOVER_SECTIONS: Array<{ id: DiscoveryCategory; title: string }> = [
   { id: 'trending', title: 'Trending' },
-  { id: 'popular', title: 'Popular' },
   { id: 'top_rated', title: 'Top rated' },
   { id: 'on_the_air', title: 'On the air' },
 ];

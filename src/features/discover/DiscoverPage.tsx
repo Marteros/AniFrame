@@ -118,7 +118,7 @@ export function DiscoverPage({
     return {
       id,
       title,
-      movies: id === 'trending' && spotlight
+      movies: id === 'trending' && spotlight && movies.length > 1
         ? movies.filter((movie) => movie.id !== spotlight.id).slice(0, 12)
         : movies.slice(0, 12),
     };

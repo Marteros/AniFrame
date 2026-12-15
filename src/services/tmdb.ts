@@ -117,13 +117,18 @@ export async function getDiscoveryMovies(
   url.searchParams.set('language', 'en-US');
   if (category !== 'trending') url.searchParams.set('page', String(page));
 
-  const payload = await requestJson<{ results?: TvResult[] }>(
-    url,
-    signal,
-    'Discover is unavailable without an internet connection.',
-    'Anime recommendations are temporarily unavailable.',
-  );
-  const animeResults = animeOnly((payload.results || []).map(normalizeShow));
+  let animeResults: TmdbMovie[] = [];
+  try {
+    const payload = await requestJson<{ results?: TvResult[] }>(
+      url,
+      signal,
+      'Discover is unavailable without an internet connection.',
+      'Anime recommendations are temporarily unavailable.',
+    );
+    animeResults = animeOnly((payload.results || []).map(normalizeShow));
+  } catch (error) {
+    if (category !== 'trending' || (error instanceof DOMException && error.name === 'AbortError')) throw error;
+  }
 
   // TMDB's trending TV feed is global and cannot be filtered by genre or language.
   // Some weeks its first page has no Japanese animation, so keep the section useful.

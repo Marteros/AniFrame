@@ -181,8 +181,8 @@ export async function getRandomDiscoveryMovie(
     pageCache.set(page, payload);
     return payload;
   };
-  const pickFrom = (movies: TmdbMovie[], avoidRecent: boolean) => {
-    const usable = animeOnly(movies).filter(isUsable);
+  const pickFrom = (movies: TvResult[], avoidRecent: boolean) => {
+    const usable = animeOnly(movies.map(normalizeShow)).filter(isUsable);
     const preferred = avoidRecent ? usable.filter((movie) => !avoidIds.has(movie.id)) : usable;
     const pool = preferred.length ? preferred : usable;
     return pool.length ? pool[randomInt(pool.length)] : null;
